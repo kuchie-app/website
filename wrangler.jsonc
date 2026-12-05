@@ -3,8 +3,13 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "kuchie",
+  "main": "./worker/index.mjs",
+  "workers_dev": true,
+  "preview_urls": false,
   "compatibility_date": "2026-11-18",
   "assets": {
+    "binding": "ASSETS",
+    "run_worker_first": true,
     "directory": "./dist",
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page"
