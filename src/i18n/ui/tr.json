@@ -14,6 +14,7 @@
   "theme.dark": "Koyu",
   "theme.light": "Açık",
   "theme.auto": "Otomatik",
+  "footer.kiriMove": "Kiri’yi sürükleyin veya Enter’a basıp yön tuşlarıyla hareket ettirin. Sürpriz için Kiri’ye iki kez dokunun veya Shift+Enter tuşlarına basın.",
   "footer.product": "Ürün",
   "footer.resources": "Kaynaklar",
   "footer.project": "Proje",

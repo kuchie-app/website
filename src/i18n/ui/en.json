@@ -13,6 +13,7 @@
   "theme.dark": "Dark",
   "theme.light": "Light",
   "theme.auto": "Auto",
+  "footer.kiriMove": "Drag Kiri, or press Enter and use the arrow keys to move Kiri. Double-tap Kiri or press Shift+Enter for a surprise.",
   "footer.product": "Product",
   "footer.resources": "Resources",
   "footer.project": "Project",

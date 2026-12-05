@@ -1,0 +1,257 @@
+---
+import { Image } from 'astro:assets';
+import haimiya from '../../assets/haimiya-dialogue.webp';
+import offlinePanel from '../../assets/reader/villain.webp';
+import { readerSamples } from '../../data/readerSamples';
+import type { Locale } from '../../i18n/locales';
+import { getReaderDemoCopy } from '../../i18n/readerDemo';
+import { featureBooks as books } from '../../data/featureBooks';
+import Icon from '../ui/Icon.astro';
+
+interface Props {
+  kind: 'translation' | 'sync' | 'import' | 'reader' | 'extensions';
+  locale: Locale;
+}
+
+const { kind, locale } = Astro.props;
+const id = locale.slug === 'id';
+const useDokja = locale.lang === 'ja';
+const sample = useDokja ? readerSamples.dokja : readerSamples.haimiya;
+const dialogue = sample.bubbles[0];
+const copy = getReaderDemoCopy(locale.slug);
+const labels = {
+  sync: id ? 'Progres Omniscient Reader disinkronkan melalui Suwayomi.' : 'Reading progress for Omniscient Reader synced with Suwayomi.',
+  translation: sample.title + ' · ' + dialogue.original + ' → ' + copy[dialogue.key],
+  import: id ? 'Sampul Frieren, Haimiya, dan Solo Leveling di folder impor CBZ.' : 'Frieren, Haimiya, and Solo Leveling covers in a CBZ import folder.',
+  reader: id ? 'Panel Mandarin I Am the Fated Villain, dengan bab tersimpan di perangkat.' : 'A Chinese panel from I Am the Fated Villain with the chapter saved on the device.',
+  extensions: id ? 'Contoh tampilan katalog dengan sampul manhwa, manhua, dan manga.' : 'An example source catalog with manhwa, manhua, and manga covers.',
+};
+---
+
+<div class:list={['illustration', kind]} data-feature-art role="img" aria-label={labels[kind]}>
+  {kind === 'translation' && <div class="translation-paper">
+    <div class="paper-head">{sample.title}</div>
+    <div class:list={['panel-cut', { 'dokja-panel': useDokja }]}>
+      <Image src={useDokja ? sample.art : haimiya} width={360} alt="" loading="lazy" />
+    </div>
+    <div class="bubble-detail">
+      <strong class="source-line" lang={sample.lang}>{dialogue.original}</strong>
+      <strong class="target-line" lang={locale.lang} dir={locale.dir}>{copy[dialogue.key]}</strong>
+    </div>
+  </div>}
+
+  {kind === 'sync' && <div class="sync-spread" dir="ltr">
+    <div class="sync-place">
+      <div class="sync-source">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a9 9 0 0 1 15-5l3 3m0-5v5h-5M21 14a9 9 0 0 1-15 5l-3-3m0 5v-5h5"/></svg>
+        Suwayomi
+      </div>
+      <b>Omniscient<br />Reader</b>
+      <div class="reading-position">
+        <small>{id ? 'Halaman 18 / 24' : 'Page 18 / 24'}</small>
+        <span class="progress"></span>
+        <span class="sync-status"><Icon name="check" size={13} />{id ? 'Tersinkron' : 'Synced'}</span>
+      </div>
+    </div>
+    <div class="sync-volumes">
+      <Image src={books.solo.cover} class="rear-volume" width={212} alt="" loading="lazy" />
+      <Image src={books.omniscient.cover} class="front-volume" width={300} alt="" loading="lazy" />
+    </div>
+  </div>}
+
+  {kind === 'import' && <div class="archive" dir="ltr">
+    <div class="folder-back"></div>
+    <div class="books">
+      {[books.solo, books.frieren, books.haimiya].map(book => <Image src={book.cover} width={180} alt="" loading="lazy" />)}
+    </div>
+    <div class="folder-front">
+      <span class="file-name"><Icon name="check" size={14} /> Frieren 01.cbz</span>
+    </div>
+  </div>}
+
+  {kind === 'reader' && <div class="offline-spread" dir="ltr">
+    <div class="offline-page"><Image src={offlinePanel} width={600} alt="" loading="lazy" /></div>
+    <div class="offline-tag">
+      <span class="saved-icon"><Icon name="download" size={18} /></span>
+      <div><b>I Am the Fated Villain</b><small>{id ? 'Tersimpan di perangkat' : 'Saved on this device'}</small></div>
+    </div>
+  </div>}
+
+  {kind === 'extensions' && <div class="catalog" dir="ltr">
+    <div class="catalog-head"><Icon name="globe" size={16} />{id ? 'Jelajahi sumber' : 'Browse sources'}</div>
+    <div class="catalog-books">
+      {[books.solo, books.villain, books.haimiya].map(book => <Image src={book.cover} width={180} alt="" loading="lazy" />)}
+    </div>
+  </div>}
+</div>
+
+<script>
+  const artwork = document.querySelectorAll<HTMLElement>('[data-feature-art]');
+  const observer = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('play');
+      observer?.unobserve(entry.target);
+    }
+  }, { threshold: 0.55 }) : undefined;
+
+  for (const art of artwork) {
+    if (!observer) continue;
+    art.classList.add('ready');
+    observer.observe(art);
+    const replay = () => {
+      if (!art.classList.contains('play')) return;
+      for (const motion of art.getAnimations({ subtree: true })) {
+        if (motion.playState !== 'finished') continue;
+        motion.currentTime = 0;
+        motion.play();
+      }
+    };
+    const card = art.closest('article');
+    card?.addEventListener('pointerenter', replay);
+    card?.addEventListener('focusin', replay);
+  }
+</script>
+
+<style>
+  .illustration {
+    --shadow: 0 3px 5px #1711231a, 0 14px 24px -10px #22132f70;
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    place-items: center;
+    height: clamp(168px, 16vw, 205px);
+    overflow: hidden;
+    border-radius: 12px;
+    container-type: inline-size;
+    color: #28202d;
+    font-family: system-ui, sans-serif;
+  }
+  .illustration strong, .illustration b { line-height: 1.15; }
+  .sync, .translation { height: clamp(195px, 19vw, 245px); border-radius: 0; }
+  .translation {
+    background:
+      radial-gradient(ellipse at 60% 2%, #fff8 0%, transparent 62%),
+      linear-gradient(115deg, #e8ddf7 3%, #d8c9ea 75%, #e8ddf7);
+  }
+  .translation::before {
+    content:''; position:absolute; z-index:-1; inset:0; opacity:.3;
+    background:repeating-linear-gradient(116deg, transparent 0 26px, #9783ae55 27px, transparent 29px 42px);
+    mask-image:linear-gradient(to bottom, #000, transparent);
+  }
+  .translation::after {
+    content:''; position:absolute; z-index:-1; inset:55% 0 0; background:linear-gradient(transparent, #e8ddf7);
+  }
+  .translation-paper { position: relative; width: min(71%, 218px); padding: 6px 8px 8px; background: #fffaf2; box-shadow: var(--shadow); transform: rotate(-6deg); }
+  .paper-head { font: 650 8px/1.5 system-ui; text-transform: uppercase; letter-spacing: .1em; }
+  .panel-cut { height: 130px; border: 1px solid #232020; overflow: hidden; }
+  .panel-cut img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; }
+  .dokja-panel img {object-position:50% 49%;}
+  .bubble-detail { max-width:90%; position: absolute; right: -14%; bottom: -7%; padding: .52rem .82rem; display: grid; gap: .18rem; background: #fffbeb; box-shadow: var(--shadow); border: 2px solid #2d222d; border-radius: 18px 18px 18px 3px; transform: rotate(6deg); }
+  .bubble-detail strong { grid-area: 1 / 1; align-self:center; text-align:center; font-size: .95rem; }
+  .bubble-detail .source-line { opacity:0; font-size:.8rem; }
+
+  .sync {
+    color: #f5f1ff;
+    background: radial-gradient(ellipse at 73% 40%, #645b81 0, #403a55 36%, #211d30 76%);
+  }
+  .sync-spread {
+    display: grid;
+    grid-template-columns: .95fr 1.1fr;
+    align-items: center;
+    width: min(85%, 492px);
+    height: 100%;
+  }
+  .sync-place { min-width: 0; position: relative; z-index: 1; }
+  .sync-source { display: flex; align-items: center; gap: .4em; color: #d1c7ef; font-size: .85rem; font-weight: 600; }
+  .sync-place > b { display: block; margin: .4em 0; font-size: clamp(1.35rem, 4.8cqw, 2.1rem); line-height: .99; letter-spacing: -.045em; }
+  .reading-position { max-width: 135px; }
+  .reading-position small { color: #e4dfef; font: 500 .67rem/1.4 var(--mono); }
+  .progress { display: block; overflow: hidden; height: 4px; border-radius: 4px; margin-top: 4px; background: #797185; }
+  .progress::before { content: ""; display: block; width: 75%; height: 100%; transform-origin: left; background: #d3baff; }
+  .sync-status { display: flex; align-items: center; gap: .3em; margin-top: .45rem; color: #cce3d5; font-size: .68rem; font-weight: 600; }
+  .sync-volumes { position: relative; height: 83%; }
+  .sync-volumes img { position: absolute; top: 50%; height: 100%; width: auto; border-radius: 2px; box-shadow: 2px 7px 13px #100f1d80; }
+  .rear-volume { left: 36%; transform: translateY(-48%) rotate(10deg) scale(.92); }
+  .front-volume { left: 3%; transform: translateY(-50%) rotate(-6deg); }
+
+  .import { background: radial-gradient(ellipse at 45% 0%, #f8e8ca, #d3b488); }
+  .archive { position: relative; width: min(76%, 246px); height: 87%; isolation: isolate; }
+  .folder-back, .folder-front { position: absolute; inset-inline: 0; bottom: 0; border-radius: 4px 4px 7px 7px; }
+  .folder-back { height: 63%; background: #b8864c; transform: rotate(-4deg); box-shadow: 0 8px 12px #5e402b3b; }
+  .folder-back::before { content: ""; position: absolute; inset: -7px auto auto 0; width: 35%; height: 12px; border-radius: 4px; background: inherit; }
+  .books { display: flex; align-items: flex-start; justify-content: center; height: 86%; position: relative; }
+  .books img { height: 88%; width: auto; max-width: 36%; object-fit: contain; border-radius: 2px; box-shadow: var(--shadow); }
+  .books img:first-child { transform: translate(12%, 10%) rotate(-11deg); }
+  .books img:nth-child(2) { z-index: 1; }
+  .books img:last-child { transform: translate(-12%, 10%) rotate(11deg); }
+  .folder-front {
+    height: 27%; display: grid; place-items: center;
+    color: #49341c; border: 1px solid #ae8956; border-top-color: #fff0d2;
+    background: linear-gradient(#ecd2a7, #dcbb8c); box-shadow: 0 4px 7px #60442640;
+    transform: rotate(-2deg);
+  }
+  .file-name { display: flex; gap: .45em; align-items: center; font: 600 .74rem/1 var(--mono); }
+
+  .reader { background: linear-gradient(125deg, #b8c6ca, #8198a1); }
+  .offline-spread { position: relative; width: min(89%, 345px); height: 95%; }
+  .offline-page {
+    position: absolute; top: 8%; right: 3%; width: 68%; height: 93%; overflow: hidden;
+    background: #fff; border: 4px solid #faf7ee; transform: rotate(4deg);
+    box-shadow: 3px 3px #e0dcd4, 5px 5px #faf7ee, var(--shadow);
+  }
+  .offline-page img { position: absolute; top: 0; left: 0; width: 100%; height: auto; transform: translateY(-29%); }
+  .offline-tag { position: absolute; left: 0; bottom: 9%; display: flex; gap: 8px; align-items: center; padding: .5rem .7rem; border: 1px solid #49484f; border-radius: 9px; background: #19181e; color: #faf9ff; box-shadow: var(--shadow); }
+  .offline-tag b { display: block; font-size: .76rem; }
+  .offline-tag small { display: block; margin-top: 3px; font-size: .63rem; color: #c3bfd1; }
+  .saved-icon { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: #383247; color: #cdb9ff; }
+
+  .extensions { background: linear-gradient(135deg, #e2d4d9, #b497ab); }
+  .catalog {
+    width: min(79%, 252px); height: 88%; padding: 10px 12px 12px; display: flex; flex-direction: column;
+    color: #f2edf5; background: #24212c; border: 1px solid #47404e; border-radius: 9px;
+    box-shadow: var(--shadow); transform: rotate(2deg);
+  }
+  .catalog-head { display: flex; align-items: center; gap: 6px; margin-bottom: 8px; font-size: .75rem; font-weight: 600; }
+  .catalog-books { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px; flex: 1; min-height: 0; align-items: start; }
+  .catalog-books img { width: 100%; height: 100%; min-height: 0; border-radius: 3px; object-fit: cover; object-position: center 27%; }
+
+  @media (min-width: 761px) {
+    .translation-paper { width: min(68%, 248px); }
+    .panel-cut { height: clamp(108px, 11vw, 153px); }
+  }
+  @container (max-width: 390px) {
+    .sync-spread { width: 84%; grid-template-columns: 1fr 1fr; }
+    .sync-volumes { height: 74%; }
+    .sync-source { font-size: .75rem; }
+    .reading-position { max-width: 99px; }
+    .rear-volume { left: 28%; }
+    .front-volume { left: 0; }
+    .archive { max-width: 217px; }
+  }
+  @media (max-width: 600px) {
+    .sync, .translation { height: 184px; }
+    .translation-paper { width: min(65%, 194px); }
+    .panel-cut { height: 112px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ready.translation:not(.play) .source-line { opacity: 1; }
+    .ready.translation:not(.play) .target-line { opacity: 0; }
+    .play .source-line { animation: dissolve-source 1.55s ease-out both; }
+    .play .target-line { animation: replace-text 1.55s ease-out both; }
+    .play .progress::before { animation: sync-progress 1.25s ease-out both; }
+    .play .sync-status { animation: show-status .35s .95s ease-out both; }
+    .play .books img:nth-child(2) { animation: file-book .9s var(--ease) both; }
+    .play .file-name { animation: show-status .35s .65s ease-out both; }
+    .play .offline-tag { animation: show-status .55s .25s ease-out both; }
+    .play .catalog-books img { animation: show-status .5s var(--ease) both; }
+    .play .catalog-books img:nth-child(2) { animation-delay: .1s; }
+    .play .catalog-books img:last-child { animation-delay: .2s; }
+
+    @keyframes dissolve-source { 0%, 48% { opacity: 1; } 67%, 100% { opacity: 0; } }
+    @keyframes replace-text { 0%, 55% { opacity: 0; translate: 0 3px; } 82%, 100% { opacity: 1; translate: 0; } }
+    @keyframes sync-progress { from { transform: scaleX(.43); } to { transform: scaleX(1); } }
+    @keyframes file-book { from { opacity: .5; translate: 0 -14px; rotate: -5deg; } to { opacity: 1; translate: 0; rotate: 0deg; } }
+    @keyframes show-status { from { opacity: 0; translate: 0 5px; } to { opacity: 1; translate: 0; } }
+  }
+</style>

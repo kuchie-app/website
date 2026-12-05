@@ -1,0 +1,180 @@
+---
+import { Image } from 'astro:assets';
+import { readerSamples } from '../../data/readerSamples';
+import type { Locale } from '../../i18n/locales';
+import { getReaderDemoCopy } from '../../i18n/readerDemo';
+
+interface Props { locale: Locale; }
+const { locale } = Astro.props;
+const id = locale.slug === 'id';
+const copy = getReaderDemoCopy(locale.slug);
+const destination = locale.lang.split('-')[0];
+const samples = Object.values(readerSamples).filter(sample => sample.lang.split('-')[0] !== destination);
+---
+
+<fieldset class="sample" id="app-demo" data-reader-preview>
+  <legend class="sr-only">{id ? 'Demo terjemahan Kuchie' : 'Kuchie translation demo'}</legend>
+  <input id="original" name="dialogue" type="radio" checked />
+  <input id="translated" name="dialogue" type="radio" />
+  {samples.map((sample, index) => (
+    <figure data-series={sample.title} data-source-lang={sample.lang} data-source-name={sample.language} hidden={index !== 0} style={`--offset:-${sample.offset}%;--tint:${sample.tint};--aspect:${sample.aspect}`}>
+      <div class="scene">
+        {['detail','screen'].map(view => (
+          <div class:list={['print', view]}>
+            <div class="window">
+              <div class="capture">
+                <Image src={sample.art} alt={view === 'screen' ? (id ? `${sample.title} di reader Kuchie pada iPhone` : `${sample.title} in Kuchie on iPhone`) : ''} width={804} loading={index === 0 ? 'eager' : 'lazy'} />
+                {sample.bubbles.map(({ bounds, key }) => (
+                  <span class="translated-text" aria-hidden={view === 'detail' ? 'true' : undefined}
+                    lang={locale.lang} dir={locale.dir}
+                    style={`left:${bounds[0]}%;top:${bounds[1]}%;width:${bounds[2]}%;height:${bounds[3]}%`}>
+                    <span class="ink">{copy[key]}</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+            {view === 'screen' && <button type="button" class="expand" aria-label={id ? 'Perbesar screenshot asli Kuchie' : 'Enlarge the original Kuchie screenshot'} aria-haspopup="dialog"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M14 4h6v6m0-6-7 7M10 20H4v-6m0 6 7-7"/></svg></button>}
+          </div>
+        ))}
+      </div>
+      <figcaption>
+        <div class="credit">
+          <a href={sample.url}>{sample.title} ↗</a>
+        </div>
+        {index === 0 && <div class="controls">
+          <label for="original"><span class="sr-only">{copy.original} · </span><bdi data-source-label lang={sample.lang}>{sample.language}</bdi></label>
+          <label for="translated" lang={locale.lang} dir={locale.dir}>{copy.translated}</label>
+        </div>}
+      </figcaption>
+      <span class="sr-only original-text" lang={sample.lang}>{sample.bubbles.map(b => b.original).join(' ')}</span>
+    </figure>
+  ))}
+</fieldset>
+<dialog class="full-screen" aria-label={id ? 'Tampilan reader Kuchie' : 'Kuchie reader preview'}>
+  <form method="dialog"><button aria-label={id ? 'Tutup pratinjau' : 'Close preview'}>×</button></form>
+  <div class="enlarged"></div>
+</dialog>
+<script>
+  const demo = document.querySelector<HTMLElement>('[data-reader-preview]');
+  const slides = [...(demo?.querySelectorAll<HTMLElement>('[data-series]') ?? [])];
+  const modal = document.querySelector<HTMLDialogElement>('.full-screen');
+  if (demo && slides.length) {
+    const key = 'kuchie-demo-series';
+    let previous = '';
+    try { previous = sessionStorage.getItem(key) ?? ''; } catch {}
+    const choices = slides.filter(slide => slide.dataset.series !== previous);
+    const selected = choices[Math.floor(Math.random() * choices.length)] ?? slides[0]!;
+    for (const slide of slides) slide.hidden = slide !== selected;
+    try { sessionStorage.setItem(key, selected.dataset.series!); } catch {}
+    const controls = demo.querySelector<HTMLElement>('.controls');
+    const sourceLabel = controls?.querySelector<HTMLElement>('[data-source-label]');
+    if (controls && sourceLabel) {
+      sourceLabel.lang = selected.dataset.sourceLang!;
+      sourceLabel.textContent = selected.dataset.sourceName!;
+      selected.querySelector('figcaption')?.append(controls);
+    }
+    const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+    const translation = demo.querySelector<HTMLInputElement>('#translated');
+    let timeout = 0;
+    let interacted = false;
+    function stop() { interacted = true; window.clearTimeout(timeout); }
+    demo.addEventListener('pointerdown', stop);
+    demo.addEventListener('focusin', stop);
+    const observer = new IntersectionObserver(([entry]) => {
+      window.clearTimeout(timeout);
+      if (entry.intersectionRatio >= .6 && !interacted && !reduceMotion.matches && translation) {
+        timeout = window.setTimeout(() => {
+          if (!document.hidden && !reduceMotion.matches) translation.checked = true;
+          observer.disconnect();
+        }, 1600);
+      }
+    }, { threshold: .6 });
+    observer.observe(demo);
+    selected.querySelector('.expand')?.addEventListener('click', () => {
+      const capture = selected.querySelector('.screen .capture');
+      const enlarged = modal?.querySelector('.enlarged');
+      if (capture && enlarged && modal) {
+        enlarged.replaceChildren(capture.cloneNode(true));
+        modal.classList.toggle('translated', !!translation?.checked);
+        modal.showModal();
+      }
+    });
+    modal?.addEventListener('click', event => { if(event.target === modal) modal.close(); });
+  }
+</script>
+<style>
+  .sample {position:relative;min-width:0;width:100%;margin:0;padding:0;border:1px solid var(--line-strong);border-radius:16px;overflow:hidden;background:var(--surface);}
+  .sr-only,input {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;}
+  .sample > input {inset-block-end:1.5rem;inset-inline-end:3rem;}
+  figure {margin:0;}
+  .scene {position:relative;isolation:isolate;display:grid;grid-template-columns:64% 36%;align-items:center;padding:clamp(1.3rem,2.2vw,2rem) clamp(.95rem,2.2vw,2rem);background:radial-gradient(ellipse at 20% 15%,var(--tint),transparent 75%),#211e30;overflow:hidden;}
+  .scene::before {content:'';position:absolute;inset:0;z-index:-1;opacity:.20;background:radial-gradient(circle,#e8dbfb 1px,transparent 1.45px) 0 0/7px 7px;mask-image:linear-gradient(135deg,transparent 3%,#000 55%,transparent);}
+  .print {min-width:0;position:relative;}
+  .detail {z-index:1;padding:5px;background:#fffbf0;transform:rotate(-4deg);box-shadow:2px 3px 0 #252039,6px 13px 18px -6px #100a1db0;}
+  .detail::before {content:'';position:absolute;inset:4px 1px -6px -3px;z-index:-1;background:#eae1d3;transform:rotate(1.8deg);}
+  .window {position:relative;overflow:hidden;}
+  .detail .window {aspect-ratio:var(--aspect);border:1px solid #352e3a;background:black;}
+  .detail .capture {position:absolute;inset:0 0 auto;transform:translateY(var(--offset));}
+  .capture {position:relative;container-type:inline-size;}
+  .capture img {display:block;width:100%;height:auto;}
+  .screen {z-index:2;width:96%;max-width:clamp(155px,13.5vw,199px);justify-self:end;transform:rotate(3deg);}
+  .screen .window {border-radius:8% / 4%;outline:1px solid #c2b6d383;box-shadow:3px 12px 18px #130c2680;}
+  .expand {position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-end;border:0;background:transparent;color:white;padding:0;cursor:zoom-in;}
+  .expand svg {margin:0 -.4rem -.3rem;box-sizing:content-box;padding:.35rem;border-radius:50%;background:#373143;border:1px solid #b4a4c777;}
+  figcaption {min-height:60px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem .8rem;padding:.6rem .85rem;font-size:.86rem;line-height:1.2;font-weight:650;}
+  .credit {flex:1 1 115px;min-width:0;}
+  .credit a:hover {text-decoration:underline;}
+  .controls {
+    --slide: 100%;
+    display:grid; grid-template-columns:repeat(2, 1fr); isolation:isolate;
+    padding:3px; border:1px solid var(--line-strong); border-radius:99px;
+    background:var(--bg);
+  }
+  :global([dir="rtl"]) .controls {--slide:-100%;}
+  .controls::before {
+    content:""; grid-area:1 / 1; border-radius:inherit;
+    background:color-mix(in srgb, var(--accent) 18%, var(--surface));
+    box-shadow:inset 0 0 0 1px color-mix(in srgb, var(--accent) 38%, transparent);
+  }
+  #translated:checked ~ figure .controls::before {transform:translateX(var(--slide));}
+  .controls label {
+    z-index:1; display:grid; place-items:center; grid-row:1;
+    min-height:38px; padding:.4rem .8rem; color:var(--text-2);
+    border-radius:inherit; line-height:1.15; font-size:.8rem; cursor:pointer;
+  }
+  [for=original] {grid-column:1;}
+  [for=translated] {grid-column:2;}
+  #original:checked ~ figure [for=original],#translated:checked ~ figure [for=translated] {color:var(--accent);}
+  #original:focus-visible ~ figure .controls [for=original],#translated:focus-visible ~ figure .controls [for=translated],.expand:focus-visible {outline:3px solid var(--accent);outline-offset:2px;}
+  .translated-text {position:absolute;display:flex;visibility:hidden;opacity:0;pointer-events:none;align-items:center;justify-content:center;box-sizing:border-box;padding:0 .6%;border-radius:12%;background:white;color:#101016;text-align:center;overflow-wrap:anywhere;font:700 3.75cqw/1.08 system-ui;}
+  .translated-text:lang(ta),.translated-text:lang(th) {font-size:3.25cqw;line-height:1.14;}
+  #translated:checked ~ figure .translated-text,.full-screen.translated .translated-text {visibility:visible;opacity:1;}
+  #translated:checked ~ figure .original-text {display:none;}
+  .full-screen {padding:0;border:0;background:transparent;margin:auto;overflow:visible;width:min(86vw,39.6dvh,465px);max-height:92dvh;}
+  .full-screen::backdrop {background:#100e19de;}
+  .enlarged {border-radius:12px;overflow:hidden;}
+  .full-screen button {position:absolute;z-index:1;right:0;top:0;width:44px;height:44px;border:1px solid #777;border-radius:50%;background:#222;color:white;font:24px system-ui;transform:translate(20%,-20%);cursor:pointer;}
+  @media(max-width:950px) {
+    figcaption {padding:.5rem .65rem;font-size:.8rem;}
+    .controls label {font-size:.76rem;padding-inline:.65rem;}
+  }
+  @media(max-width:440px) { .scene {padding:1.25rem .8rem;} }
+  @media(max-width:370px) {
+    .scene {padding-block:1rem;}
+    figcaption {column-gap:.4rem;}
+    .credit {flex-basis:4.25rem;}
+  }
+  @media (pointer:coarse) { .controls label {min-height:44px;} }
+  @media (prefers-reduced-motion:no-preference) {
+    .controls::before {transition:transform 250ms cubic-bezier(.2,.75,.25,1);}
+    .controls label {transition:color 180ms ease;}
+    .translated-text {transition:opacity 120ms ease 80ms, visibility 0s linear 200ms;}
+    .translated-text .ink {opacity:0;transition:opacity 100ms ease;}
+    #translated:checked ~ figure .translated-text {transition-delay:0s;}
+    #translated:checked ~ figure .ink,.full-screen.translated .ink {opacity:1;}
+    #translated:checked ~ figure .ink {transition:opacity 140ms ease 95ms;}
+  }
+  @media (forced-colors:active) {
+    .controls::before {border:2px solid Highlight;}
+  }
+</style>

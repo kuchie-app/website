@@ -1,179 +1,518 @@
 ---
-/**
- * A pixel-art Kiri that walks back and forth above the footer. Two walk
- * frames, a fluttering scarf, CSS only. Pauses while hovered; hidden for
- * reduced motion.
- */
-const palette: Record<string, string> = {
-  H: '#5a4b86', // hood
-  h: '#8576b8', // hood light
-  k: '#2d2547', // hood shadow
-  F: '#f6efe3', // face
-  E: '#141321', // eyes
-  P: '#f0a5b8', // cheeks
-  S: '#b5aaff', // scarf
-  s: '#8d7fe0', // scarf shade
-  C: '#2b2442', // cloak
-  c: '#3c3360', // cloak light
-  B: '#141321', // boots
-};
-
-const head = [
-  '......kH........',
-  '.....kHhH.......',
-  '....kHHhhH......',
-  '...kHHHhhhH.....',
-  '..kHHFFFFHHH....',
-  '..kHFFFFFFHH....',
-  '..kHFFEFFEFH....',
-  '..kHFFEFFEFH....',
-  '..kHFPFFFFPH....',
-  '...kHFFFFFH.....',
-];
-
-const frameA = [
-  ...head,
-  'SSSSSSSSSSS.....',
-  '.sSs.CccccC.....',
-  '.....CccccC.....',
-  '....CCcccCCC....',
-  '....CCCCCCCC....',
-  '....CC....CC....',
-  '...BBB....BBB...',
-];
-
-const frameB = [
-  ...head,
-  '.SSSSSSSSSS.....',
-  'sSSs.CccccC.....',
-  '.....CccccC.....',
-  '....CCcccCCC....',
-  '.....CCCCCC.....',
-  '......CCCC......',
-  '.....BBBBBB.....',
-];
-
-const pixels = (rows: string[]) =>
-  rows.flatMap((row, y) =>
-    [...row].map((ch, x) => (ch === '.' ? null : { x, y, fill: palette[ch]! })).filter(Boolean),
-  ) as { x: number; y: number; fill: string }[];
-
-const a = pixels(frameA);
-const b = pixels(frameB);
+import standing from '../../assets/kiri/footer-stand.webp?url';
+import KiriHanging from './KiriHanging.astro';
+import KiriTricks from './KiriTricks.astro';
+interface Props {
+  instruction: string;
+}
+const { instruction } = Astro.props;
 ---
 
-<div class="pk" aria-hidden="true">
-  <div class="pk__track">
-    <div class="pk__walker">
-      <svg class="pk__sprite" viewBox="0 0 16 17" shape-rendering="crispEdges">
-        <g class="pk__frame pk__frame--a">{a.map((p) => <rect x={p.x} y={p.y} width="1" height="1" fill={p.fill} />)}</g>
-        <g class="pk__frame pk__frame--b">{b.map((p) => <rect x={p.x} y={p.y} width="1" height="1" fill={p.fill} />)}</g>
-      </svg>
-      <span class="pk__shadow"></span>
-    </div>
-  </div>
-  <span class="pk__ground"></span>
+<div class="pk" id="kiri" data-kiri>
+  <KiriTricks />
+  <button type="button" class="pk__traveler" disabled aria-label="Kiri" aria-describedby="kiri-instructions" aria-pressed="false" aria-keyshortcuts="Shift+Enter">
+    <span class="pk__pose">
+      <img src={standing} width="72" height="68" alt="" draggable="false" decoding="async" loading="lazy" />
+      <span class="pk__grip" data-kiri-grip aria-hidden="true" hidden></span>
+    </span>
+    <KiriHanging />
+    <span class="pk__stars" aria-hidden="true"></span>
+  </button>
+  <span class="sr-only" id="kiri-instructions">{instruction}</span>
 </div>
 
+<script>
+  import walking from '../../assets/kiri/footer-walk.webp?url';
+  import reading from '../../assets/kiri/footer-read.webp?url';
+  import pageTurn from '../../assets/kiri/footer-page.webp?url';
+  import napping from '../../assets/kiri/footer-nap.webp?url';
+  import catching from '../../assets/kiri/footer-catch.webp?url';
+  import { createKiriSwing } from './kiriSwing';
+  import { createKiriTricks, planeInHandMs, trickDuration } from '../../scripts/kiriTricks';
+
+  // The sitting, sleeping and bookmark strips come from Kuchie's original Kiri animations.
+  const activities = {
+    walk: { src: walking, frames: 9, frameMs: 80 },
+    read: { src: reading, frames: 29, frameMs: 120 },
+    page: { src: pageTurn, frames: 23, frameMs: 120 },
+    nap: { src: napping, frames: 27, frameMs: 120 },
+    catch: { src: catching, frames: 15, frameMs: 120 },
+  };
+  type Activity = keyof typeof activities;
+  const breaks: Activity[] = ['read', 'page', 'nap', 'catch'];
+  const stridePx = 3;
+  const walkingTime = () => 5200 + Math.random() * 3200;
+
+  function animateKiri(strip: HTMLElement) {
+    const traveler = strip.querySelector<HTMLButtonElement>('.pk__traveler')!;
+    const pose = traveler.querySelector<HTMLElement>('.pk__pose')!;
+    const image = pose.querySelector('img')!;
+    const hanging = traveler.querySelector<HTMLElement>('.pk__hanging')!;
+    const swing = createKiriSwing(hanging);
+    const tricks = createKiriTricks(strip);
+    const standingSrc = image.src;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+    const inlineSign = getComputedStyle(strip).direction === 'rtl' ? -1 : 1;
+    let visible = false;
+    let artRequested = false;
+    let running = false;
+    let timer = 0;
+    let generation = 0;
+    let position = 0;
+    let limit = 0;
+    let heading = 1;
+    let poseFacing = 1;
+    let heldFacing = 1;
+    let activity: Activity = 'walk';
+    let previousBreak: Activity | undefined;
+    let remainingBreaks: Activity[] = [];
+    let elapsed = 0;
+    let duration = walkingTime();
+    type Motion = 'ground' | 'held' | 'falling' | 'dizzy' | 'trick';
+    let motion: Motion = 'ground';
+    let offsetY = 0;
+    let fallFrame = 0;
+    let recoveryTimer = 0;
+    let trickFrame = 0;
+    let stillPlaneTimer = 0;
+    let trickElapsed = 0;
+    let previousFrameTime: number | undefined;
+    let regularBreaksUntilTrick = 0;
+    let lastTap = -Infinity;
+    let pointer: { id: number; grabX: number; grabY: number; startX: number; startY: number; clientX: number; clientY: number; time: number; dragged: boolean } | undefined;
+
+    function face(direction: number) {
+      poseFacing = direction;
+      pose.style.scale = direction < 0 ? '-1 1' : '';
+    }
+
+    function renderPosition() {
+      const x = inlineSign * position;
+      traveler.style.transform = `translate(${x}px, ${offsetY}px)`;
+      strip.style.setProperty('--shadow-x', `${x}px`);
+      strip.style.setProperty('--shadow-scale', String(1 - Math.min(Math.abs(offsetY) / 320, .65)));
+      if (motion !== 'trick') {
+        face(motion !== 'ground' || activity === 'walk' ? inlineSign * heading : 1);
+      }
+    }
+
+    function resize() {
+      const nextLimit = Math.max(0, strip.clientWidth - traveler.offsetWidth);
+      if (limit > 0) position = position / limit * nextLimit;
+      limit = nextLimit;
+      if (pointer?.dragged) trackPointer();
+      else renderPosition();
+    }
+
+    function chooseBreak() {
+      if (!remainingBreaks.length) remainingBreaks = breaks.slice();
+      const choices = remainingBreaks.filter(name => name !== previousBreak);
+      const next = choices[Math.floor(Math.random() * choices.length)]!;
+      remainingBreaks.splice(remainingBreaks.indexOf(next), 1);
+      previousBreak = next;
+      return next;
+    }
+
+    function renderFrame() {
+      const art = activities[activity];
+      // The walking strip has a standing frame followed by eight alternating foot poses.
+      const index = activity === 'walk'
+        ? 1 + Math.floor(elapsed / art.frameMs) % (art.frames - 1)
+        : Math.min(art.frames - 1, Math.floor(elapsed / art.frameMs));
+      image.style.transform = `translateX(${-100 * index / art.frames}%)`;
+    }
+
+    function tick() {
+      if (!running) return;
+      const walking = activity === 'walk';
+      const frameMs = activities[activity].frameMs;
+      elapsed += frameMs;
+      if (walking && limit > 0) {
+        position = Math.min(limit, Math.max(0, position + heading * stridePx));
+        if (position === limit) heading = -1;
+        if (position === 0) heading = 1;
+        renderPosition();
+      }
+      if (elapsed >= duration) {
+        if (walking && regularBreaksUntilTrick === 0) {
+          startTrick();
+          return;
+        }
+        if (walking) regularBreaksUntilTrick--;
+        activity = walking ? chooseBreak() : 'walk';
+        elapsed = 0;
+        const art = activities[activity];
+        duration = activity === 'walk' ? walkingTime() : art.frames * art.frameMs + 650 + Math.random() * 1100;
+        void showActivity(generation);
+        return;
+      }
+      renderFrame();
+      timer = window.setTimeout(tick, frameMs);
+    }
+
+    async function showActivity(token: number) {
+      const art = activities[activity];
+      const source = new Image();
+      source.src = art.src;
+      try {
+        await source.decode();
+      } catch {
+        if (token === generation) timer = window.setTimeout(() => showActivity(token), 2500);
+        return;
+      }
+      if (token !== generation || !running) return;
+      image.src = art.src;
+      image.style.width = `${art.frames * 100}%`;
+      strip.dataset.activity = activity;
+      renderPosition();
+      renderFrame();
+      timer = window.setTimeout(tick, art.frameMs);
+    }
+
+    function sync() {
+      syncTrick();
+      const shouldRun = visible && !document.hidden && !reduced.matches && motion === 'ground';
+      if ((reduced.matches || motion !== 'ground') && strip.dataset.activity) {
+        delete strip.dataset.activity;
+        image.src = standingSrc;
+        image.style.width = '100%';
+        image.style.transform = '';
+        renderPosition();
+      }
+      if (shouldRun === running) return;
+      running = shouldRun;
+      generation++;
+      window.clearTimeout(timer);
+      if (running) void showActivity(generation);
+    }
+
+    function clearTrick() {
+      window.cancelAnimationFrame(trickFrame);
+      window.clearTimeout(stillPlaneTimer);
+      trickFrame = 0;
+      previousFrameTime = undefined;
+      tricks.cancel();
+      delete strip.dataset.trick;
+      image.src = standingSrc;
+      image.style.width = '100%';
+      image.style.transform = '';
+    }
+
+    function drawTrickFrame() {
+      const frame = tricks.advance(trickElapsed);
+      if (frame.done) {
+        clearTrick();
+        land();
+        return;
+      }
+      face(frame.facing);
+      const sprite = activities[frame.art];
+      if (image.getAttribute('src') !== sprite.src) image.src = sprite.src;
+      image.style.width = `${sprite.frames * 100}%`;
+      image.style.transform = `translateX(${-100 * frame.frame / sprite.frames}%)`;
+      offsetY = frame.lift;
+      renderPosition();
+    }
+
+    function advanceTrick(now: number) {
+      trickFrame = 0;
+      if (previousFrameTime !== undefined) trickElapsed += now - previousFrameTime;
+      previousFrameTime = now;
+      drawTrickFrame();
+      syncTrick();
+    }
+
+    function syncTrick() {
+      if (motion === 'trick' && visible && !document.hidden && !reduced.matches) {
+        if (!trickFrame) trickFrame = window.requestAnimationFrame(advanceTrick);
+      } else if (trickFrame) {
+        window.cancelAnimationFrame(trickFrame);
+        trickFrame = 0;
+        previousFrameTime = undefined;
+      }
+    }
+
+    function showStillTrick() {
+      if (strip.dataset.trick === 'plane') {
+        trickElapsed = planeInHandMs;
+        drawTrickFrame();
+        stillPlaneTimer = window.setTimeout(() => {
+          clearTrick();
+          land();
+        }, 950);
+      } else {
+        trickElapsed = trickDuration.ladder;
+        drawTrickFrame();
+      }
+    }
+
+    function startTrick() {
+      const kind = tricks.hasDrawing() ? 'plane' : 'ladder';
+      regularBreaksUntilTrick = kind === 'ladder' ? 1 : 2 + Math.floor(Math.random() * 2);
+      strip.dataset.trick = kind;
+      tricks.start(kind);
+      trickElapsed = 0;
+      setMotion('trick');
+      if (reduced.matches) showStillTrick();
+      else drawTrickFrame();
+    }
+
+    function setMotion(next: Motion) {
+      motion = next;
+      if (next === 'ground') delete strip.dataset.motion;
+      else strip.dataset.motion = next;
+      traveler.setAttribute('aria-pressed', String(next === 'held'));
+      renderPosition();
+      sync();
+    }
+
+    function pickUp() {
+      if (motion !== 'held' && motion !== 'falling') {
+        heldFacing = poseFacing;
+        hanging.style.scale = heldFacing < 0 ? '-1 1' : '';
+      }
+      if (motion === 'trick') clearTrick();
+      window.cancelAnimationFrame(fallFrame);
+      window.clearTimeout(recoveryTimer);
+      swing.lift();
+      setMotion('held');
+    }
+
+    function land(tapped = false, dizzy = false) {
+      swing.stop();
+      offsetY = 0;
+      activity = tapped ? 'catch' : 'walk';
+      elapsed = 0;
+      duration = tapped ? activities.catch.frames * activities.catch.frameMs : walkingTime();
+      if (dizzy) {
+        setMotion('dizzy');
+        recoveryTimer = window.setTimeout(() => setMotion('ground'), 880);
+      } else {
+        setMotion('ground');
+      }
+    }
+
+    function putDown(tapped = false, immediately = false) {
+      if (motion !== 'held') return;
+      const id = pointer?.id;
+      pointer = undefined;
+      if (id !== undefined && traveler.hasPointerCapture(id)) traveler.releasePointerCapture(id);
+      const now = performance.now();
+      const doubleTap = tapped && now - lastTap < 400;
+      lastTap = tapped && !doubleTap ? now : -Infinity;
+      swing.release();
+      if (doubleTap && Math.abs(offsetY) < 2) {
+        swing.stop();
+        startTrick();
+        return;
+      }
+      if (immediately || reduced.matches || Math.abs(offsetY) < 2) {
+        land(tapped);
+        return;
+      }
+      const releaseY = offsetY;
+      const gravity = 2800;
+      // From below the ledge, hop just over it before falling back onto it.
+      const velocity = releaseY > 0 ? -Math.sqrt(2 * gravity * (releaseY + 20)) : 0;
+      const start = performance.now();
+      setMotion('falling');
+      function fall(now: number) {
+        const t = Math.max(0, now - start) / 1000;
+        offsetY = releaseY + velocity * t + gravity * t * t / 2;
+        if (offsetY >= 0 && velocity + gravity * t >= 0) {
+          land(false, releaseY <= -72);
+          return;
+        }
+        renderPosition();
+        fallFrame = window.requestAnimationFrame(fall);
+      }
+      fallFrame = window.requestAnimationFrame(fall);
+    }
+
+    function finishInteraction() {
+      if (motion === 'ground' || motion === 'trick') return;
+      window.cancelAnimationFrame(fallFrame);
+      window.clearTimeout(recoveryTimer);
+      if (motion === 'held') putDown(false, true);
+      else land();
+    }
+
+    function moveTo(next: number, y: number, groundTop: number) {
+      const fromX = position;
+      const fromY = offsetY;
+      const bounded = Math.min(limit, Math.max(0, next));
+      if (bounded !== position) heading = bounded > position ? 1 : -1;
+      position = bounded;
+      const minY = Math.min(0, -groundTop);
+      const maxY = Math.max(0, document.documentElement.clientHeight - traveler.offsetHeight - groundTop);
+      offsetY = Math.max(minY, Math.min(maxY, y));
+      swing.move(heldFacing * inlineSign * (position - fromX), offsetY - fromY);
+      renderPosition();
+    }
+
+    function groundTop() {
+      return strip.getBoundingClientRect().top + strip.clientHeight - traveler.offsetHeight;
+    }
+
+    function trackPointer() {
+      if (!pointer?.dragged) return;
+      const left = pointer.clientX - strip.getBoundingClientRect().left - pointer.grabX;
+      const top = groundTop();
+      moveTo(inlineSign === 1 ? left : limit - left, pointer.clientY - pointer.grabY - top, top);
+    }
+
+    function followPointer(event: PointerEvent) {
+      if (!pointer || event.pointerId !== pointer.id) return;
+      pointer.clientX = event.clientX;
+      pointer.clientY = event.clientY;
+      if (!pointer.dragged) {
+        pointer.dragged = Math.hypot(event.clientX - pointer.startX, event.clientY - pointer.startY) >= 4;
+      }
+      trackPointer();
+    }
+
+    traveler.addEventListener('pointerdown', (event) => {
+      if (!event.isPrimary || event.button !== 0 || pointer) return;
+      const rect = traveler.getBoundingClientRect();
+      pointer = {
+        id: event.pointerId, grabX: event.clientX - rect.left, grabY: event.clientY - rect.top,
+        clientX: event.clientX, clientY: event.clientY,
+        startX: event.clientX, startY: event.clientY, time: event.timeStamp, dragged: false,
+      };
+      traveler.setPointerCapture(event.pointerId);
+      pickUp();
+    });
+    traveler.addEventListener('pointermove', followPointer);
+    traveler.addEventListener('pointerup', (event) => {
+      if (!pointer || pointer.id !== event.pointerId) return;
+      followPointer(event);
+      putDown(!pointer.dragged && event.timeStamp - pointer.time < 350);
+    });
+    function cancelPointer(event: PointerEvent) {
+      if (event.pointerId === pointer?.id) putDown();
+    }
+    traveler.addEventListener('pointercancel', cancelPointer);
+    traveler.addEventListener('lostpointercapture', cancelPointer);
+    traveler.addEventListener('contextmenu', (event) => event.preventDefault());
+
+    traveler.addEventListener('click', (event) => {
+      // Native keyboard and assistive-technology activations have no pointer click count.
+      if (event.detail === 0 && !pointer) motion === 'held' ? putDown() : pickUp();
+    });
+    traveler.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter' && event.shiftKey) {
+        event.preventDefault();
+        if (!event.repeat && motion === 'ground' && !pointer) startTrick();
+        return;
+      }
+      if (motion !== 'held' || pointer) return;
+      if (event.key === 'Escape') putDown();
+      else if (event.key === 'ArrowLeft') moveTo(position - inlineSign * 24, offsetY, groundTop());
+      else if (event.key === 'ArrowRight') moveTo(position + inlineSign * 24, offsetY, groundTop());
+      else if (event.key === 'ArrowUp') moveTo(position, offsetY - 24, groundTop());
+      else if (event.key === 'ArrowDown') moveTo(position, offsetY + 24, groundTop());
+      else return;
+      event.preventDefault();
+    });
+    traveler.addEventListener('blur', () => { if (!pointer) putDown(); });
+    window.addEventListener('blur', finishInteraction);
+    window.addEventListener('scroll', trackPointer, { passive: true });
+
+    resize();
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = !!entry?.isIntersecting;
+      if (visible && !artRequested) {
+        artRequested = true;
+        for (const src of [hanging.dataset.hangingSrc, reading, catching]) {
+          if (src) new Image().src = src;
+        }
+      }
+      sync();
+    });
+    observer.observe(strip);
+    if (typeof ResizeObserver !== 'undefined') new ResizeObserver(resize).observe(strip);
+    else window.addEventListener('resize', resize);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) finishInteraction();
+      sync();
+    });
+    reduced.addEventListener('change', () => {
+      if (reduced.matches && motion === 'trick') {
+        showStillTrick();
+      } else if (reduced.matches && motion !== 'held') finishInteraction();
+      else window.clearTimeout(stillPlaneTimer);
+      sync();
+    });
+    traveler.disabled = false;
+  }
+
+  const kiri = document.querySelector<HTMLElement>('[data-kiri]');
+  if (kiri && 'IntersectionObserver' in window) animateKiri(kiri);
+</script>
+
 <style>
-  .pk {
-    position: relative;
-    height: 56px;
-    margin-bottom: 8px;
+  .pk { position:relative; height:104px; margin-block-end:8px; border-block-end:1px solid var(--line); }
+  .pk[data-motion] .pk__traveler { z-index:51; }
+  .pk__traveler {
+    position:absolute; inset-block-end:0; inset-inline-start:0; width:108px; height:102px;
+    appearance:none; padding:0; margin:0; border:0; background:transparent; box-shadow:none;
+    -webkit-tap-highlight-color:transparent;
+    touch-action:none; user-select:none; -webkit-user-select:none; -webkit-touch-callout:none;
   }
-
-  .pk__track {
-    position: absolute;
-    inset: 0;
-    container-type: inline-size;
+  .pk__traveler:enabled { cursor:grab; }
+  .pk__traveler[aria-pressed="true"] { cursor:grabbing; }
+  .pk__traveler:focus-visible { outline:none; }
+  .pk__traveler:focus-visible .pk__pose, .pk__traveler:focus-visible :global(.pk__hanging) {
+    filter:drop-shadow(2px 0 var(--accent)) drop-shadow(-2px 0 var(--accent)) drop-shadow(0 2px var(--accent)) drop-shadow(0 -2px var(--accent));
   }
-
-  .pk__walker {
-    position: absolute;
-    bottom: 4px;
-    left: 0;
-    width: 48px;
-    animation: pk-walk 26s linear infinite;
+  @media (forced-colors:active) {
+    .pk__traveler:focus-visible { outline:2px dashed Highlight; outline-offset:-4px; border-radius:50%; }
   }
-
-  .pk__sprite {
-    display: block;
-    width: 48px;
-    height: 51px;
-    image-rendering: pixelated;
-    animation: pk-bob 0.5s steps(2, jump-none) infinite;
+  .pk:not([data-activity])::before, .pk[data-activity="walk"]::before {
+    content:""; position:absolute; inset-inline-start:40px; bottom:4px; width:29px; height:4px;
+    border-radius:50%; background:color-mix(in srgb, var(--accent) 25%, transparent);
+    transform:translateX(var(--shadow-x, 0px)) scaleX(var(--shadow-scale, 1));
+    opacity:var(--shadow-scale, 1); pointer-events:none;
   }
-
-  .pk__frame--b {
-    animation: pk-frame 0.5s steps(1, jump-none) infinite;
+  .pk__pose {
+    position:absolute; inset:0; overflow:hidden; pointer-events:none;
+    transform-origin:50% 92%;
   }
-
-  .pk__frame--a {
-    animation: pk-frame 0.5s steps(1, jump-none) infinite reverse;
+  .pk:is([data-motion="held"],[data-motion="falling"]) .pk__pose { visibility:hidden; }
+  .pk__grip {
+    position:absolute; height:6px; border-radius:2px;
+    transform-origin:left center; background:linear-gradient(#9a81aa, #76637f 60%, #4b3b55 60%);
   }
-
-  .pk__shadow {
-    position: absolute;
-    left: 10px;
-    right: 10px;
-    bottom: -3px;
-    height: 4px;
-    border-radius: 50%;
-    background: rgb(0 0 0 / 0.25);
+  .pk__grip::after {
+    content:""; position:absolute; left:100%; top:-1px;
+    width:6px; height:6px; transform:translateX(-50%); border-radius:2px;
+    border:1px solid #685465; background:#f6e6d7;
   }
-
-  .pk__ground {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    height: 1px;
-    background-image: linear-gradient(90deg, var(--line-strong) 50%, transparent 50%);
-    background-size: 8px 1px;
+  .pk[data-motion="dizzy"] .pk__pose { animation:kiri-land 880ms ease-out both; }
+  .pk__stars { display:none; pointer-events:none; }
+  .pk[data-motion="dizzy"] .pk__stars {
+    display:block; position:absolute; inset:3px 20px auto; height:14px;
+    animation:kiri-stars 880ms ease-out both;
   }
-
-  .pk:hover .pk__walker,
-  .pk:hover .pk__sprite,
-  .pk:hover .pk__frame {
-    animation-play-state: paused;
+  .pk__stars::before, .pk__stars::after {
+    content:""; position:absolute; width:9px; height:9px; background:#e2a83e;
+    clip-path:polygon(33% 0, 66% 0, 66% 33%, 100% 33%, 100% 66%, 66% 66%, 66% 100%, 33% 100%, 33% 66%, 0 66%, 0 33%, 33% 33%);
   }
-
-  @keyframes pk-walk {
-    0% {
-      transform: translateX(0) scaleX(1);
-    }
-    49.99% {
-      transform: translateX(calc(100cqw - 48px)) scaleX(1);
-    }
-    50% {
-      transform: translateX(calc(100cqw - 48px)) scaleX(-1);
-    }
-    100% {
-      transform: translateX(0) scaleX(-1);
-    }
+  .pk__stars::after { right:0; top:4px; width:7px; height:7px; background:var(--accent); }
+  @keyframes kiri-land {
+    0% { transform:scale(1.12,.84); }
+    18% { transform:rotate(-9deg) scale(.98,1.03); }
+    42% { transform:rotate(7deg); }
+    66% { transform:rotate(-4deg); }
+    100% { transform:none; }
   }
-
-  @keyframes pk-frame {
-    0% {
-      opacity: 1;
-    }
-    50% {
-      opacity: 0;
-    }
+  @keyframes kiri-stars {
+    0% { opacity:0; transform:translateY(4px) rotate(-12deg); }
+    18%,65% { opacity:1; }
+    100% { opacity:0; transform:translateY(-5px) rotate(12deg); }
   }
-
-  @keyframes pk-bob {
-    0% {
-      transform: translateY(0);
-    }
-    100% {
-      transform: translateY(-2px);
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .pk {
-      display: none;
-    }
+  .pk__pose img {
+    display:block; width:100%; max-width:none; height:100%;
+    image-rendering:pixelated;
   }
 </style>

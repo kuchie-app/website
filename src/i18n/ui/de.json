@@ -14,6 +14,7 @@
   "theme.dark": "Dunkel",
   "theme.light": "Hell",
   "theme.auto": "Automatisch",
+  "footer.kiriMove": "Ziehe Kiri oder drücke die Eingabetaste und bewege Kiri mit den Pfeiltasten. Tippe zweimal auf Kiri oder drücke Umschalt+Enter für eine Überraschung.",
   "footer.product": "Produkt",
   "footer.resources": "Ressourcen",
   "footer.project": "Projekt",

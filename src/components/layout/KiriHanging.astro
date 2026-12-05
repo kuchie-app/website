@@ -1,0 +1,83 @@
+---
+import portrait from '../../assets/kiri/footer-held.webp?url';
+---
+
+<span class="pk__hanging" aria-hidden="true" data-hanging-src={portrait}>
+  <svg class="pk-hang__puppet" viewBox="0 0 80 86" fill="none" aria-hidden="true">
+    <defs>
+      <clipPath id="held-hood">
+        <path d="M0 0h80v31L68 49l-8.7 1.8-4.2 1.7c-5.3 2-14.1 2.9-21.2 1.7-5.9-.7-10.4-2.5-16.8-6.3l-2.9-1.5L0 46Z"/>
+      </clipPath>
+      <clipPath id="held-scarf">
+        <path d="M0 46.7c6.7-2.4 12.7-1.1 18.7 1.8 5.7 2.6 10.3 4.7 15.3 4.7l2 1.8-3.3 2.5c-5.6 4.5-10.6 5-16.8 2.7L0 62Z"/>
+      </clipPath>
+      <clipPath id="held-back-shoe">
+        <path d="m33.1 75.2 8.1 1.2-.8 4.6h-8.5v-3.1l1.2-.9Z"/>
+      </clipPath>
+      <clipPath id="held-front-shoe">
+        <path d="m44.6 76.3 7.4-1.1 1.9 3.6v2.3h-8.8Z"/>
+      </clipPath>
+      <pattern id="held-coat-tone" width="1.7" height="1.7" patternUnits="userSpaceOnUse">
+        <circle cx=".5" cy=".5" r=".26" fill="#25182f" opacity=".55"/>
+      </pattern>
+    </defs>
+    <g class="pk-hang__body">
+      <g class="pk-hang__leg pk-hang__leg--back">
+        <image href={portrait} width="80" height="81" transform="translate(.2 -4)" clip-path="url(#held-back-shoe)"/>
+      </g>
+      <g class="pk-hang__leg pk-hang__leg--front">
+        <image href={portrait} width="80" height="81" transform="translate(-.4 -3.4)" clip-path="url(#held-front-shoe)"/>
+      </g>
+      <g class="pk-hang__arm pk-hang__arm--far" stroke="#3c2b40" stroke-linejoin="round" stroke-width=".85">
+        <path d="M49.1 53.5c4.4-.8 5.9 2 6.2 5.2l1.8 6.6-5.3 2.1-3.3-8.9Z" fill="#65506c"/>
+        <path d="M52.9 65.6q1.5.1 3.1-.9l1.4 1.4q1.5 2.1-.1 3-1.5.9-2.9-.6l-.7-1Z" fill="#f6e8dc"/>
+      </g>
+      <g stroke-linejoin="round">
+        <path d="M35.3 51.2c3.5-1 10.9-1.7 14.1.3 2.3 1.7 3.6 5.6 3.9 9.5l3.6 10.1-7.5 2.2-5.7-1.3-6.7 2.1-7.4-3 3.1-10.3c.6-4.4.4-7.6 2.6-9.6Z" fill="#67516e" stroke="#39293f" stroke-width="1.15"/>
+        <path d="m42.7 55.4 3.9 1.4-1.8 10.7-3.4 5-4.6 1.2-5.5-2.4 5.9-3.2Z" fill="#efe3d4"/>
+        <path d="M37.8 56.6c3.1 1.2 3.4 2.7 5.2 2.6l-3.2 7.1-7.9 5.4-3.4-1.5 3.6-9.1Z" fill="#80668a" stroke="#443047" stroke-width=".75"/>
+        <path d="M38 56.9c1.4 1 3.3 2.1 4.6 2.1l-3.1 7.2-7.8 5.2-2.9-1.2 3.5-9Z" fill="url(#held-coat-tone)"/>
+        <path d="m49 58.1-.2 8.5-1.6 5.6 2.5.6 5.3-1.6-3.2-6Z" fill="#473449"/>
+        <path d="m44.8 58.4-1.5 7" stroke="#a28ba7" stroke-width=".65"/>
+      </g>
+      <g class="pk-hang__arm pk-hang__arm--near" stroke="#3c2b40" stroke-width=".95" stroke-linejoin="round">
+        <path d="M34.4 53c-3.2.4-4.1 2.9-4.3 6l-1.2 7.7 5.5 1 .9-6.1 1.8-5.3c.4-1.9-.7-3.2-2.7-3.3Z" fill="#725878"/>
+        <path d="M31.7 55.2q1.2-1.8 2.8-1.3l.5 3-2.9 8.1-1.8.2Z" fill="#8e7494" stroke="none"/>
+        <path d="M29.4 66q2.1.8 4.6.8l.3 1.5-.7 2.4c-.4 1.1-2.4 1.7-3.3.8-1.3-.5-1.2-2.2-1.1-3.5Z" fill="#faeddf"/>
+      </g>
+      <g class="pk-hang__scarf">
+        <image href={portrait} width="80" height="81" clip-path="url(#held-scarf)"/>
+      </g>
+      <path d="M32.1 51.9q7.4 2.2 17.2-1.1l.8 3.6q-7.1 3.5-15.7 1.5l-2.1-1Z" stroke="#46314f" stroke-width=".8" fill="#b59adb"/>
+    </g>
+    <g class="pk-hang__hood">
+      <image href={portrait} width="80" height="81" clip-path="url(#held-hood)"/>
+    </g>
+  </svg>
+</span>
+
+<style>
+  .pk__hanging {
+    position:absolute; inset:0; display:none; pointer-events:none;
+    --hang-sway:0deg; --hang-flutter:0deg; --hang-lag:0px;
+  }
+  :global([data-kiri][data-motion="held"]) .pk__hanging,
+  :global([data-kiri][data-motion="falling"]) .pk__hanging { display:block; }
+  .pk-hang__puppet {
+    position:absolute; left:14px; top:16px; width:80px; height:86px; overflow:visible;
+    transform-origin:61% 17%; transform:rotate(calc(var(--hang-sway) * .35));
+  }
+  .pk-hang__body {
+    transform-origin:43px 52px;
+    transform:translateY(var(--hang-lag)) rotate(calc(var(--hang-sway) * .28));
+  }
+  .pk-hang__hood { transform-origin:45px 51px; transform:rotate(calc(var(--hang-sway) * -.08)); }
+  .pk-hang__scarf {
+    transform-origin:33px 54px;
+    transform:rotate(calc(-13deg + var(--hang-sway) * .75 + var(--hang-flutter) * .9));
+  }
+  .pk-hang__leg--back { transform-origin:37px 72px; transform:rotate(calc(-2deg + var(--hang-sway) * .30 + var(--hang-flutter) * .12)); }
+  .pk-hang__leg--front { transform-origin:48px 72px; transform:rotate(calc(2deg + var(--hang-sway) * .4 - var(--hang-flutter) * .1)); }
+  .pk-hang__arm--near { transform-origin:34px 55px; transform:rotate(calc(3deg + var(--hang-sway) * .4)); }
+  .pk-hang__arm--far { transform-origin:52px 55px; transform:rotate(calc(-1deg + var(--hang-sway) * .5)); }
+</style>

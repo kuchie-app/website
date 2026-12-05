@@ -14,6 +14,7 @@
   "theme.dark": "Sombre",
   "theme.light": "Clair",
   "theme.auto": "Automatique",
+  "footer.kiriMove": "Faites glisser Kiri ou appuyez sur Entrée puis utilisez les flèches pour la déplacer. Touchez deux fois Kiri ou appuyez sur Maj+Entrée pour découvrir une surprise.",
   "footer.product": "Produit",
   "footer.resources": "Ressources",
   "footer.project": "Projet",

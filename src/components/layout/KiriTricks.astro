@@ -1,0 +1,80 @@
+---
+import kiri from '../../assets/kiri/footer-stand.webp?url';
+---
+
+<div class="tricks" data-kiri-tricks aria-hidden="true">
+  <div class="stage" data-kiri-stage>
+    <div class="ladder" data-kiri-ladder>
+      {Array.from({ length: 7 }, (_, i) => <i style={`bottom:${(i + 1) * 12 - 2}px`}></i>)}
+    </div>
+    <i class="wake"></i><i class="wake"></i><i class="wake"></i>
+    <div class="plane" data-kiri-plane><i></i></div>
+  </div>
+  {['gift', 'pinned'].map((phase) => (
+    <div class="card" data-kiri-card={phase === 'pinned' ? '' : undefined} data-kiri-gift={phase === 'gift' ? '' : undefined} hidden>
+      <div class="print"><i class="moon"></i><i class="hills"></i><img src={kiri} alt="" width="72" height="68" draggable="false" /></div>
+      <i class="stamp"></i><i class="tape"></i>
+    </div>
+  ))}
+</div>
+
+<style>
+  .tricks { position:absolute; inset:0; pointer-events:none; user-select:none; }
+  .stage { position:absolute; bottom:4px; width:0; height:0; }
+  .stage > * { position:absolute; display:none; }
+  .tricks[data-scene="ladder"] .ladder,
+  .tricks[data-scene="plane"] .plane,
+  .tricks[data-stage="loop"] .wake { display:block; }
+  .tricks[data-scene="plane"] .stage { z-index:52; }
+
+  .ladder {
+    bottom:0; left:-11px; width:36px; height:91px; transform-origin:50% 100%;
+    filter:drop-shadow(1px 1px 0 #49314b);
+  }
+  .ladder::before, .ladder::after {
+    content:""; position:absolute; top:0; bottom:0; width:5px;
+    background:linear-gradient(to right,#6c4557 1px,#dda772 1px 3px,#a76c5e 3px);
+    border-block:2px solid #63445a;
+  }
+  .ladder::before { left:0; }
+  .ladder::after { right:0; }
+  .ladder i {
+    display:block; position:absolute; left:2px; right:2px; height:4px;
+    background:linear-gradient(#efc18c 0 50%,#aa7063 50%);
+  }
+
+  .card {
+    position:absolute; width:48px; height:34px;
+    padding:3px 3px 7px; box-sizing:border-box; background:#fff2d9;
+    border:1px solid #876f78; box-shadow:1px 2px 0 #37293855;
+    transform-origin:var(--grip-x) 2px;
+    transform:translate(calc(0px - var(--grip-x)), -2px) rotate(var(--paper-tilt)) scale(var(--paper-scale, 1));
+  }
+  .card[hidden] { display:none; }
+  [data-kiri-gift] { z-index:49; }
+  [data-kiri-gift] .tape { display:none; }
+  .print { position:relative; width:100%; height:100%; overflow:hidden; background:#cbc1ef; }
+  .moon { position:absolute; top:3px; right:5px; width:6px; height:6px; background:#fff0af; box-shadow:-2px 1px #fff0af; }
+  .hills {
+    position:absolute; inset:9px 0 0; background:#8373a5;
+    clip-path:polygon(0 50%,18% 28%,31% 46%,52% 10%,76% 62%,90% 37%,100% 49%,100% 100%,0 100%);
+  }
+  .print img { position:absolute; bottom:-1px; left:0; width:32px; height:30px; image-rendering:pixelated; }
+  .stamp { position:absolute; width:8px; height:2px; right:4px; bottom:2px; background:#ae8395; }
+  .tape {
+    position:absolute; left:calc(var(--grip-x) - 7px); top:-4px; width:14px; height:6px;
+    transform:rotate(7deg) scaleX(var(--tape-press, 1)); transform-origin:var(--tape-origin) center;
+    background:repeating-linear-gradient(120deg,#e3b468 0 3px,#f1d094 3px 6px);
+  }
+  .plane {
+    width:24px; height:14px; left:-12px; top:-7px;
+    filter:drop-shadow(0 1px 0 #403345); transform-origin:center;
+  }
+  .plane i, .plane i::before, .plane i::after { display:block; position:absolute; inset:0; }
+  .plane i { background:#624e78; clip-path:polygon(0 0,100% 24%,41% 100%,31% 62%,7% 70%,14% 46%); }
+  .plane i::before { content:""; background:#fff1d0; clip-path:polygon(5% 8%,91% 28%,31% 56%); }
+  .plane i::after { content:""; background:#b9a6e0; clip-path:polygon(35% 59%,91% 29%,41% 87%); }
+  .wake { left:-3px; top:-1px; width:6px; height:2px; background:var(--accent); }
+  .wake:nth-of-type(2) { width:4px; }
+  .wake:nth-of-type(3) { width:2px; }
+</style>

@@ -14,6 +14,7 @@
   "theme.dark": "มืด",
   "theme.light": "สว่าง",
   "theme.auto": "อัตโนมัติ",
+  "footer.kiriMove": "ลากคิริ หรือกด Enter แล้วใช้ปุ่มลูกศรเพื่อย้ายคิริ แตะคิริสองครั้งหรือกด Shift+Enter เพื่อดูเซอร์ไพรส์",
   "footer.product": "ผลิตภัณฑ์",
   "footer.resources": "แหล่งข้อมูล",
   "footer.project": "โครงการ",

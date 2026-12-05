@@ -14,6 +14,7 @@
   "theme.dark": "深色",
   "theme.light": "浅色",
   "theme.auto": "自动",
+  "footer.kiriMove": "拖动 Kiri，或按回车键后用方向键移动。 双击 Kiri 或按 Shift+Enter 看看惊喜。",
   "footer.product": "产品",
   "footer.resources": "资源",
   "footer.project": "项目",

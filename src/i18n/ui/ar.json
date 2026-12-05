@@ -14,6 +14,7 @@
   "theme.dark": "داكن",
   "theme.light": "فاتح",
   "theme.auto": "تلقائي",
+  "footer.kiriMove": "اسحب كيري، أو اضغط على مفتاح الإدخال ثم استخدم مفاتيح الأسهم لتحريكها. انقر مرتين على كيري أو اضغط على Shift+Enter لتظهر مفاجأة.",
   "footer.product": "المنتج",
   "footer.resources": "الموارد",
   "footer.project": "المشروع",

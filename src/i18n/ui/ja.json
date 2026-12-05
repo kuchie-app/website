@@ -14,6 +14,7 @@
   "theme.dark": "ダーク",
   "theme.light": "ライト",
   "theme.auto": "自動",
+  "footer.kiriMove": "キリをドラッグするか、Enter キーを押してから矢印キーで移動できます。 キリをダブルタップするか Shift+Enter を押すと、お楽しみが見られます。",
   "footer.product": "製品",
   "footer.resources": "リソース",
   "footer.project": "プロジェクト",
