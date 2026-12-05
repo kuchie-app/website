@@ -16,9 +16,9 @@ Kuchie adalah pembaca manga dan webtoon untuk iPhone yang gratis dan open source
 ## Versi singkat
 
 1. [Pasang Kuchie](/id/guides/install/) dengan AltStore, SideStore, atau akun developer sendiri.
-2. Buka Kuchie dan pilih koleksi:
-   - **Local** kalau ingin semuanya di iPhone. Lalu [impor file](/id/guides/local-library/) atau [tambahkan extension store](/id/guides/extension-stores/).
-   - **Server** kalau kamu menjalankan [Suwayomi](/id/guides/server-setup/). Lalu [hubungkan](/id/guides/server-connect/).
+2. Buka Kuchie dan pilih cara memulai:
+   - **Start here** kalau ingin semuanya di iPhone. Lalu [impor file](/id/guides/local-library/) atau [tambahkan extension store](/id/guides/extension-stores/).
+   - **Add a server** kalau kamu menjalankan [Suwayomi](/id/guides/server-setup/). Lalu [hubungkan](/id/guides/server-connect/).
 3. Buka sebuah judul, ketuk chapter, dan mulai membaca. [Panduan membaca](/id/guides/reader/) menjelaskan mode dan gestur.
 
 ## Local atau Server?
@@ -31,7 +31,7 @@ Kuchie adalah pembaca manga dan webtoon untuk iPhone yang gratis dan open source
 | Tracker, backup, migrasi | — | Ya, lewat server |
 | Tanpa komputer menyala | Bisa | Server harus terjangkau (chapter offline tetap bisa dibaca) |
 
-Kamu bisa ganti kapan saja dari **Library** atau **More → Collection mode**. Setiap koleksi punya library sendiri, jadi berganti koleksi tidak mencampur atau menghapus apa pun.
+Buka **More → Sync** untuk menghubungkan server nanti. Saat sinkronisasi pertama, pilih library dan progres baca yang ingin disimpan.
 
 :::tip
 Masih bingung? Mulai dengan **Local** dan impor satu file CBZ. Server bisa ditambahkan nanti.

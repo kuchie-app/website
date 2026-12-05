@@ -2,7 +2,7 @@
 
 The website for [Kuchie](https://github.com/kuchie-app/Kuchie), a free, open-source iPhone reader for manga and webtoons.
 
-Built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build). The home page scenes use [Motion](https://motion.dev) for React; everything else is static HTML with CSS animations.
+Built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build). The home page uses static HTML and a keyboard-accessible dialogue switch to demonstrate page translation.
 
 ## Develop
 
@@ -68,19 +68,11 @@ npx wrangler deploy
 
 ### Automatic deploys from GitHub Actions
 
-The repository already has the `SITE_URL` variable and the `CLOUDFLARE_ACCOUNT_ID` secret. One more secret is needed:
+GitHub Actions uses the repository variable `SITE_URL` and the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The production Workers address serves indexable English and Indonesian pages with its own canonical URLs and sitemap.
 
-1. Cloudflare → My Profile → API Tokens → **Create Token** → *Edit Cloudflare Workers* template (or a custom token with *Account → Workers Scripts → Edit*), limited to your account.
-2. Repository → Settings → Secrets and variables → Actions → **New repository secret**: `CLOUDFLARE_API_TOKEN`.
-3. Run the **Deploy** workflow from the Actions tab.
+### Connecting kuchie.app
 
-Until that secret exists, the workflow still builds and checks the site but skips the deploy step.
-
-### Connecting kuchie.app later
-
-1. Register `kuchie.app` (Cloudflare Registrar sells it at cost) or add it to Cloudflare.
-2. Add `"routes": [{ "pattern": "kuchie.app", "custom_domain": true }]` to `wrangler.jsonc`, or add the domain under the Worker's *Domains & Routes* in the dashboard.
-3. Change the `SITE_URL` variable to `https://kuchie.app` and run **Deploy**. Indexing and the sitemap switch on automatically for kuchie.app.
+Register the domain and activate its zone in the same Cloudflare account as the Worker. Give the deploy token the required Workers and zone DNS permissions. Set the repository variable `SITE_URL` to `https://kuchie.app` and run **Deploy**. The workflow then attaches the domain and builds canonical links, the sitemap and the AltStore feed for that address. Check HTTPS and `/robots.txt` on the new domain after deployment.
 
 ### Rebuild when the app ships a release
 

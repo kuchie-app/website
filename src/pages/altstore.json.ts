@@ -23,7 +23,7 @@ export const GET: APIRoute = () => {
         developerName: 'Kuchie',
         subtitle: 'Manga and webtoons, from your phone or your server',
         localizedDescription:
-          'Kuchie is a free, open-source reader for manga and webtoons. Keep your library on the iPhone with CBZ/ZIP imports and extension stores, or read from your own Suwayomi server. Kuchie does not host or provide any content.',
+          'Kuchie is a free, open-source reader for manga and webtoons. Keep your library on the iPhone with CBZ/ZIP imports and extension stores, or read from your own Suwayomi server. Translate speech bubbles with Apple Translation on iOS 18 or later, or use your own Google Cloud or AI provider key.',
         iconURL: `${SITE}/icon-512.png`,
         tintColor: '6A58DC',
         category: 'entertainment',

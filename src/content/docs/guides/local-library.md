@@ -9,7 +9,7 @@ The Local collection keeps everything on your iPhone: library, history, reading 
 
 ## Choose Local
 
-Pick **Local** the first time you open Kuchie. If you're already in Server, switch from **Library** or **More → Collection mode**.
+On first launch, tap **Start here → Import manga** to choose files from your iPhone.
 
 ## Import files
 

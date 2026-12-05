@@ -7,7 +7,7 @@ sidebar:
 
 ## Connect
 
-1. Open Kuchie and choose **Server**, or switch from **More → Collection mode**.
+1. Choose **Add a server** on first launch or open **More → Sync**.
 2. Tap **Search my network** to find the server automatically, or type its address, for example `http://192.168.1.10:4567`.
 3. If the server needs a login, pick the same sign-in method the server uses (**Basic auth**, **Simple login** or **UI login**) and enter your username and password.
 

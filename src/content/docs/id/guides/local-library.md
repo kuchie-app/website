@@ -9,7 +9,7 @@ Koleksi Local menyimpan semuanya di iPhone: library, riwayat, progres baca, dan 
 
 ## Pilih Local
 
-Pilih **Local** saat pertama membuka Kuchie. Kalau sedang di Server, ganti dari **Library** atau **More → Collection mode**.
+Saat pertama membuka Kuchie, ketuk **Start here → Import manga** untuk memilih file dari iPhone.
 
 ## Impor file
 

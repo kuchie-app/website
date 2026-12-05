@@ -1,0 +1,17 @@
+---
+import { indexedLocales, localizedPath, splitPath } from '../../i18n/locales';
+
+const { head, isFallback } = Astro.locals.starlightRoute;
+const { path } = splitPath(Astro.url.pathname);
+const tags = head.filter(({ tag, attrs }) => {
+  if (tag !== 'link' || !attrs) return true;
+  if (attrs.rel === 'canonical' && isFallback) return false;
+  return attrs.rel !== 'alternate' || !attrs.hreflang || attrs.hreflang === 'x-default' || indexedLocales.includes(String(attrs.hreflang));
+});
+---
+
+{tags.map(({ tag: Tag, attrs, content }) => <Tag {...attrs} set:html={content} />)}
+{isFallback && <>
+  <link rel="canonical" href={new URL(localizedPath('en', path), Astro.site)} />
+  <meta name="robots" content="noindex" />
+</>}

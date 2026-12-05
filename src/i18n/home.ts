@@ -5,7 +5,7 @@
 const en = {
   hero: {
     lines: ['Manga and webtoons', 'on iPhone, from your', 'phone or your server'],
-    lede: 'Kuchie is a free, open-source reader. Import CBZ files, add extension stores, or connect to your own Suwayomi server.',
+    lede: 'Read your CBZ files and webtoons, translate dialogue inside speech bubbles and sync your library with Suwayomi. Kuchie is free and open source.',
     download: 'Download for iPhone',
     altstore: 'Add to AltStore',
     meta: ['iOS 15 or later', 'Free, no account'],
@@ -14,7 +14,7 @@ const en = {
   },
   how: {
     folio: 'How it works',
-    title: 'One reader, two kinds of library',
+    title: 'Your library, on your iPhone and server',
     lede: 'Kuchie is three layers. The reader on top, your library under it, and the place the chapters come from.',
     layers: {
       reader: { name: 'Reader', note: 'Webtoon and paged modes, Liquid Glass controls' },
@@ -35,7 +35,7 @@ const en = {
       items: ['Suwayomi', 'Library', 'Download queue'],
       metas: ['192.168.1.10:4567', '326 series', '4 chapters'],
     },
-    switch: 'You can switch any time. Each collection keeps its own library.',
+    switch: 'Connect Suwayomi in More → Sync to share progress and bookmarks with your server.',
   },
   reading: {
     folio: 'Reading',
@@ -96,7 +96,7 @@ const en = {
       { q: 'Will there be an Android or desktop version?', a: 'Yes, both are planned if things go well.' },
       { q: 'Is Kuchie free?', a: 'Yes, completely. No ads, no in-app purchases and no account.' },
       { q: 'Does Kuchie come with manga?', a: "No. Kuchie doesn't host or provide content. You choose what to read and where it comes from." },
-      { q: "What's the difference between Local and Server?", a: 'Local keeps everything on the iPhone. Server reads from your Suwayomi server. Each keeps its own library, and you can switch any time.' },
+      { q: "What's the difference between Local and Server?", a: 'Start with files or extensions on your iPhone. Connect Suwayomi in More → Sync to sync your library, reading progress and bookmarks.' },
       { q: 'Will I lose my library when I update?', a: 'No. Install the new IPA over the old one. The bundle ID stays app.kuchie.reader.' },
     ],
   },
@@ -112,7 +112,7 @@ export type HomeCopy = typeof en;
 const id: HomeCopy = {
   hero: {
     lines: ['Manga dan webtoon', 'di iPhone, dari ponselmu', 'atau servermu sendiri'],
-    lede: 'Kuchie adalah pembaca gratis dan open source. Impor file CBZ, tambahkan extension store, atau hubungkan ke server Suwayomi milikmu.',
+    lede: 'Baca file CBZ dan webtoon, terjemahkan dialog di dalam balon percakapan, dan sinkronkan library dengan Suwayomi. Kuchie gratis dan open source.',
     download: 'Unduh untuk iPhone',
     altstore: 'Tambah ke AltStore',
     meta: ['iOS 15 atau lebih baru', 'Gratis, tanpa akun'],
@@ -121,7 +121,7 @@ const id: HomeCopy = {
   },
   how: {
     folio: 'Cara kerja',
-    title: 'Satu pembaca, dua jenis library',
+    title: 'Library di iPhone dan servermu',
     lede: 'Kuchie terdiri dari tiga lapisan. Reader di atas, library di bawahnya, dan tempat asal chapter.',
     layers: {
       reader: { name: 'Reader', note: 'Mode webtoon dan paged, kontrol Liquid Glass' },
@@ -142,7 +142,7 @@ const id: HomeCopy = {
       items: ['Suwayomi', 'Library', 'Antrean unduhan'],
       metas: ['192.168.1.10:4567', '326 judul', '4 chapter'],
     },
-    switch: 'Bisa ganti kapan saja. Setiap koleksi punya library sendiri.',
+    switch: 'Hubungkan Suwayomi lewat More → Sync untuk menyinkronkan progres baca dan bookmark dengan server.',
   },
   reading: {
     folio: 'Membaca',
@@ -202,7 +202,7 @@ const id: HomeCopy = {
       { q: 'Kenapa Kuchie tidak ada di App Store?', a: 'Belum. Kuchie masih dalam proses penyempurnaan, dan rencananya akan masuk App Store kalau semuanya lancar. Sampai saat itu, pasang IPA-nya lewat AltStore, SideStore, atau akun developer sendiri.' },
       { q: 'Apakah akan ada versi Android atau desktop?', a: 'Ya, keduanya direncanakan kalau semuanya lancar.' },
       { q: 'Apakah Kuchie menyediakan manga?', a: 'Tidak. Kuchie tidak meng-host atau menyediakan konten. Kamu yang memilih apa yang dibaca dan dari mana sumbernya.' },
-      { q: 'Apa beda Local dan Server?', a: 'Local menyimpan semuanya di iPhone. Server membaca dari server Suwayomi milikmu. Setiap koleksi punya library sendiri, dan bisa ganti kapan saja.' },
+      { q: 'Apa beda Local dan Server?', a: 'Mulai dari file atau extension di iPhone. Hubungkan Suwayomi lewat More → Sync untuk menyinkronkan library, progres baca, dan bookmark.' },
       { q: 'Apakah library hilang saat update?', a: 'Tidak. Pasang IPA baru di atas yang lama. Bundle ID tetap app.kuchie.reader.' },
     ],
   },

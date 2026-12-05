@@ -47,7 +47,7 @@ async function main() {
       url: r.html_url,
       notes: r.body ?? '',
       ipa: { name: ipa.name, url: ipa.browser_download_url, size: ipa.size },
-      sha256: await getSha256(sha),
+      sha256: /^sha256:[a-f0-9]{64}$/.test(ipa.digest ?? '') ? ipa.digest.slice(7) : await getSha256(sha),
     });
   }
   if (releases.length === 0) throw new Error('no app releases with an IPA found');

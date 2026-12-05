@@ -32,3 +32,11 @@ Set a mode per series from the reader menu. **Auto reading mode** opens manhwa, 
 ## Liquid Glass
 
 On iOS 26 the reader controls, search and tab bar use Liquid Glass. Earlier versions use the standard controls with the same layout.
+
+## Translation
+
+In Kuchie 2.4.0, open **More → Translation** or tap **Translation** on the reader toolbar. Set **Translate from** to automatic detection, or choose the source language when a page is misidentified. For **Translate to**, use the app language or pick another language.
+
+Choose **Apple Translation** for on-device translation on iOS 18 or later. On iOS 16 and 17 you can use **AI Translate** or **Google Cloud** with your own key. AI Translate sends recognized text to the model you choose. Google Cloud sends page images to Cloud Vision and recognized text to Cloud Translation. Keys are stored in the device keychain. Tap **Test** to check your settings.
+
+Long press a page and choose **Show original** to compare the lettering. To see originals throughout the chapter, use **Show original** in the toolbar’s Translation menu.

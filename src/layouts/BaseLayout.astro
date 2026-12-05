@@ -4,6 +4,7 @@ import '@fontsource/jetbrains-mono/latin-400.css';
 import '@fontsource/jetbrains-mono/latin-500.css';
 import '../styles/tokens.css';
 import '../styles/base.css';
+import { isPublicSite } from '../data/indexing';
 import ScarfProgress from '../components/layout/ScarfProgress.astro';
 import Header from '../components/layout/Header.astro';
 import Footer from '../components/layout/Footer.astro';
@@ -39,7 +40,7 @@ const ogImage = new URL(slug === 'id' ? '/og/id.png' : '/og/default.png', site);
     <title>{pageTitle}</title>
     <meta name="description" content={pageDescription} />
     <link rel="canonical" href={canonical} />
-    {(noindex || site.hostname !== 'kuchie.app') && <meta name="robots" content="noindex" />}
+    {(noindex || !isPublicSite(site) || !isIndexed(slug)) && <meta name="robots" content="noindex" />}
     {
       alternates.map((l) => (
         <link rel="alternate" hreflang={l.lang} href={new URL(localizedPath(l.slug, path), site)} />

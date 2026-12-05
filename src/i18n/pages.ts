@@ -6,17 +6,27 @@
 const en = {
   features: {
     title: 'Features',
-    lede: 'Everything Kuchie does, grouped the way you use it. Nothing here needs an account.',
+    lede: 'Explore manga and webtoon reading on iPhone and iPad, including page translation in Kuchie 2.4.0, offline chapters and Suwayomi sync.',
     nav: 'On this page',
     groups: [
       {
         id: 'collections',
-        title: 'Two collections',
-        body: 'Choose Local or Server the first time you open Kuchie, and switch any time. Each keeps its own library, history and downloads.',
+        title: 'Library and sync',
+        body: 'Start with files on your iPhone, or connect a Suwayomi server to sync your library across devices.',
         items: [
           ['Local', 'Library, history and downloads on the iPhone. Import CBZ/ZIP archives and image folders, or add extension stores.'],
           ['Server', 'Read your Suwayomi library with its download queue, trackers and backups. Network discovery finds the server for you.'],
-          ['Switch any time', 'From Library or More → Collection mode. Nothing is mixed or deleted when you switch.'],
+          ['First sync', 'In More → Sync, choose which library and reading progress to keep. You can merge progress from both devices.'],
+        ],
+      },
+      {
+        id: 'translation',
+        title: 'Page translation',
+        body: 'Kuchie 2.4.0 places translated dialogue inside each speech bubble. Long press a page to see its original lettering.',
+        items: [
+          ['Apple Translation', 'On iOS 18 and later, Apple Vision reads the page and Apple Translation translates it on your device.'],
+          ['AI Translate', 'Use your own API key and choose a model. The provider receives recognized text with the previous page as context. Images stay on your device.'],
+          ['Google Cloud', 'Use your own key for Cloud Vision and Cloud Translation. Vision receives the page image and Translation receives the recognized text.'],
         ],
       },
       {
@@ -143,11 +153,11 @@ const en = {
           ['What is Kuchie?', 'A free, open-source reader for manga and webtoons on iPhone. It reads from files on your iPhone, from extension stores, or from your own Suwayomi server.'],
           ['Is Kuchie free?', 'Yes, completely. No ads, no in-app purchases and no account. Thank you if you were thinking of donating; there’s no donation option for now.'],
           ['Who makes Kuchie?', 'Kuchie is a personal project by one developer.'],
-          ['Does Kuchie work on iPad?', 'Kuchie installs and runs on iPad, but it’s designed for iPhone first. A layout made for the bigger screen is planned.'],
+          ['Does Kuchie work on iPad?', 'Yes. On iPad the navigation tabs sit at the top, and you can move the reader’s page slider to either side.'],
           ['Does Kuchie come with manga?', 'No. Kuchie doesn’t host or provide any content. You choose what to read and where it comes from.'],
           ['Why isn’t Kuchie on the App Store?', 'Not yet. Kuchie is still being polished, and the plan is to bring it to the App Store if things go well. Until then it’s installed as an IPA.'],
           ['Will there be an Android or desktop version?', 'Yes, both are planned if things go well. The app is built with Flutter, so the same code can run there later.'],
-          ['Does Kuchie collect my data?', 'Kuchie has no analytics or tracking. It talks only to the server, stores and sources you add, and to GitHub to check for updates.'],
+          ['Does Kuchie collect my data?', 'Kuchie has no analytics or tracking. Apple Translation processes pages on your device. In 2.4.0, choosing AI Translate sends recognized text to your provider. Choosing Google Cloud sends page images to Vision and text to Cloud Translation.'],
           ['Where can I ask questions?', 'On GitHub for now. If enough people are interested, a community group will follow, probably on Discord.'],
         ],
       },
@@ -164,7 +174,7 @@ const en = {
       {
         title: 'Collections and extensions',
         items: [
-          ['What’s the difference between Local and Server?', 'Local keeps everything on the iPhone. Server reads from your Suwayomi server. Each keeps its own library, and you can switch any time.'],
+          ['What’s the difference between Local and Server?', 'Start with files or extensions on your iPhone. Connect Suwayomi in More → Sync to sync your library, reading progress and bookmarks.'],
           ['Can I move my library between Local and Server?', 'Not yet. Local and Server are kept separate, and so are their downloads.'],
           ['Can I bring my Mihon or Tachiyomi library?', 'Yes. Open Backup and restore and choose your .tachibk backup. It’s restored to your Suwayomi server, so it appears in the Server collection.'],
           ['Which files can I import?', 'CBZ and ZIP archives, and folders of images (JPG, PNG, GIF, WebP, BMP and AVIF). CBR, CB7, PDF and EPUB aren’t supported yet.'],
@@ -185,17 +195,27 @@ export type PagesCopy = typeof en;
 const id: PagesCopy = {
   features: {
     title: 'Fitur',
-    lede: 'Semua yang bisa dilakukan Kuchie, dikelompokkan sesuai cara kamu memakainya. Tidak ada yang butuh akun.',
+    lede: 'Kenali fitur baca manga dan webtoon di iPhone dan iPad, termasuk terjemahan halaman di Kuchie 2.4.0, unduhan offline, dan sinkronisasi Suwayomi.',
     nav: 'Di halaman ini',
     groups: [
       {
         id: 'collections',
-        title: 'Dua koleksi',
-        body: 'Pilih Local atau Server saat pertama membuka Kuchie, dan ganti kapan saja. Setiap koleksi punya library, riwayat, dan unduhan sendiri.',
+        title: 'Library dan sinkronisasi',
+        body: 'Mulai dengan file di iPhone atau hubungkan server Suwayomi untuk menyinkronkan library antarperangkat.',
         items: [
           ['Local', 'Library, riwayat, dan unduhan di iPhone. Impor arsip CBZ/ZIP dan folder gambar, atau tambahkan extension store.'],
           ['Server', 'Baca library Suwayomi lengkap dengan antrean unduhan, tracker, dan backup. Network discovery menemukan server untukmu.'],
-          ['Ganti kapan saja', 'Dari Library atau More → Collection mode. Tidak ada yang tercampur atau terhapus.'],
+          ['Sinkronisasi pertama', 'Di More → Sync, pilih library dan progres baca yang ingin disimpan. Progres dari kedua perangkat bisa digabungkan.'],
+        ],
+      },
+      {
+        id: 'translation',
+        title: 'Terjemahan halaman',
+        body: 'Di Kuchie 2.4.0, terjemahan dialog muncul di dalam balon percakapan. Tekan lama halaman untuk melihat tulisan aslinya.',
+        items: [
+          ['Apple Translation', 'Di iOS 18 ke atas, Apple Vision membaca teks dan Apple Translation menerjemahkannya langsung di perangkat.'],
+          ['AI Translate', 'Gunakan kunci API sendiri dan pilih model. Penyedia menerima teks beserta konteks halaman sebelumnya. Gambar tetap di perangkat.'],
+          ['Google Cloud', 'Gunakan kunci API sendiri untuk Cloud Vision dan Cloud Translation. Vision menerima gambar halaman, lalu Translation menerima teks hasil pengenalan.'],
         ],
       },
       {
@@ -322,11 +342,11 @@ const id: PagesCopy = {
           ['Apa itu Kuchie?', 'Pembaca manga dan webtoon untuk iPhone yang gratis dan open source. Kuchie membaca dari file di iPhone, dari extension store, atau dari server Suwayomi milikmu.'],
           ['Apakah Kuchie gratis?', 'Ya, sepenuhnya. Tanpa iklan, tanpa pembelian dalam app, dan tanpa akun. Terima kasih kalau kamu berniat berdonasi; untuk saat ini belum ada opsi donasi.'],
           ['Siapa yang membuat Kuchie?', 'Kuchie adalah proyek pribadi satu developer.'],
-          ['Apakah Kuchie bisa dipakai di iPad?', 'Kuchie bisa dipasang dan berjalan di iPad, tapi desainnya fokus ke iPhone. Tata letak khusus layar besar direncanakan.'],
+          ['Apakah Kuchie bisa dipakai di iPad?', 'Bisa. Di iPad, tab navigasi ada di atas dan penggeser halaman bisa dipindahkan ke sisi kiri atau kanan layar.'],
           ['Apakah Kuchie menyediakan manga?', 'Tidak. Kuchie tidak meng-host atau menyediakan konten apa pun. Kamu yang memilih apa yang dibaca dan dari mana sumbernya.'],
           ['Kenapa Kuchie tidak ada di App Store?', 'Belum. Kuchie masih dalam proses penyempurnaan, dan rencananya akan masuk App Store kalau semuanya lancar. Sampai saat itu, Kuchie dipasang sebagai IPA.'],
           ['Apakah akan ada versi Android atau desktop?', 'Ya, keduanya direncanakan kalau semuanya lancar. App ini dibuat dengan Flutter, jadi kode yang sama bisa dijalankan di sana nanti.'],
-          ['Apakah Kuchie mengumpulkan data?', 'Kuchie tidak punya analytics atau pelacakan. Kuchie hanya terhubung ke server, store, dan sumber yang kamu tambahkan, serta ke GitHub untuk mengecek update.'],
+          ['Apakah Kuchie mengumpulkan data?', 'Kuchie tidak punya analytics atau pelacakan. Apple Translation memproses halaman di perangkat. Di 2.4.0, AI Translate mengirim teks ke penyedia pilihanmu. Google Cloud mengirim gambar ke Vision dan teks ke Cloud Translation.'],
           ['Di mana bisa bertanya?', 'Untuk sekarang di GitHub. Kalau banyak yang tertarik, akan ada grup komunitas, kemungkinan di Discord.'],
         ],
       },
@@ -343,7 +363,7 @@ const id: PagesCopy = {
       {
         title: 'Koleksi dan extension',
         items: [
-          ['Apa beda Local dan Server?', 'Local menyimpan semuanya di iPhone. Server membaca dari server Suwayomi milikmu. Setiap koleksi punya library sendiri, dan bisa ganti kapan saja.'],
+          ['Apa beda Local dan Server?', 'Mulai dari file atau extension di iPhone. Hubungkan Suwayomi lewat More → Sync untuk menyinkronkan library, progres baca, dan bookmark.'],
           ['Bisakah library dipindah antara Local dan Server?', 'Belum. Local dan Server terpisah, begitu juga unduhannya.'],
           ['Bisakah membawa library dari Mihon atau Tachiyomi?', 'Bisa. Buka Backup and restore lalu pilih file backup .tachibk. Backup dipulihkan ke server Suwayomi, jadi muncul di koleksi Server.'],
           ['File apa saja yang bisa diimpor?', 'Arsip CBZ dan ZIP, serta folder gambar (JPG, PNG, GIF, WebP, BMP, dan AVIF). CBR, CB7, PDF, dan EPUB belum didukung.'],

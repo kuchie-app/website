@@ -4,13 +4,13 @@ import starlight from '@astrojs/starlight';
 import react from '@astrojs/react';
 import sitemap from '@astrojs/sitemap';
 import { indexedLocales, localeSlugs, starlightLocales } from './src/i18n/locales.ts';
+import { isPublicSite } from './src/data/indexing.ts';
 import { sidebar } from './src/i18n/sidebar.ts';
 
 // The public address. kuchie.app by default; CI sets SITE_URL (for example a
 // pages.dev address) until the domain is connected.
 const SITE = (process.env.SITE_URL || 'https://kuchie.app').replace(/\/+$/, '');
-// Only the real domain is indexed; temporary addresses get noindex.
-const INDEXABLE = new URL(SITE).hostname === 'kuchie.app';
+const INDEXABLE = isPublicSite(new URL(SITE));
 
 export default defineConfig({
   site: SITE,
@@ -46,6 +46,7 @@ export default defineConfig({
       sidebar,
       customCss: ['@fontsource-variable/inter', '@fontsource/jetbrains-mono/latin-400.css', './src/styles/tokens.css', './src/styles/starlight.css'],
       disable404Route: true,
+      components: { Head: './src/components/layout/GuideHead.astro' },
       head: [
         { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
         { tag: 'meta', attrs: { name: 'theme-color', content: '#111118' } },
@@ -54,7 +55,7 @@ export default defineConfig({
         { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
         { tag: 'meta', attrs: { name: 'twitter:card', content: 'summary_large_image' } },
         { tag: 'meta', attrs: { name: 'twitter:image', content: `${SITE}/og/default.png` } },
-        ...(INDEXABLE ? [] : [{ tag: 'meta', attrs: { name: 'robots', content: 'noindex' } }]),
+        ...(INDEXABLE ? [] : [{ tag: /** @type {const} */ ('meta'), attrs: { name: 'robots', content: 'noindex' } }]),
       ],
     }),
   ],

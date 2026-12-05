@@ -16,9 +16,9 @@ Kuchie is a free, open-source reader for manga and webtoons on iPhone. It doesn'
 ## The short version
 
 1. [Install Kuchie](/guides/install/) with AltStore, SideStore or your own developer account.
-2. Open Kuchie and pick a collection:
-   - **Local** if you want everything on the iPhone. Then [import files](/guides/local-library/) or [add an extension store](/guides/extension-stores/).
-   - **Server** if you run [Suwayomi](/guides/server-setup/). Then [connect to it](/guides/server-connect/).
+2. Open Kuchie and choose how to start:
+   - **Start here** if you want everything on the iPhone. Then [import files](/guides/local-library/) or [add an extension store](/guides/extension-stores/).
+   - **Add a server** if you run [Suwayomi](/guides/server-setup/). Then [connect to it](/guides/server-connect/).
 3. Open a title, tap a chapter and start reading. The [reader guide](/guides/reader/) covers modes and gestures.
 
 ## Local or Server?
@@ -31,7 +31,7 @@ Kuchie is a free, open-source reader for manga and webtoons on iPhone. It doesn'
 | Trackers, backups, migration | — | Yes, through the server |
 | Works without a computer running | Yes | Needs the server reachable (offline chapters still work) |
 
-You can switch any time from **Library** or **More → Collection mode**. Each collection keeps its own library, so switching never mixes or deletes anything.
+Open **More → Sync** to connect later. On first sync, choose which library and reading progress to keep.
 
 :::tip
 Not sure? Start with **Local** and import one CBZ file. You can add a server later.

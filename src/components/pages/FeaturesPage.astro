@@ -57,6 +57,7 @@ const poses = [intro, ready, sitting, offline, fetchFailed, complete, jump];
               </p>
               <h2 class="h2" data-reveal="title">{g.title}</h2>
               <p class="lead-text">{g.body}</p>
+              {g.id === 'translation' && <a href={localizedPath(slug === 'id' ? 'id' : 'en', 'guides/reader') + '#translation'}>{slug === 'id' ? 'Cara menerjemahkan halaman →' : 'How to translate a page →'}</a>}
             </div>
             <Image src={poses[i % poses.length]!} alt="" width={220} class="fgroup__kiri" loading="lazy" data-reveal="pop" data-reveal-delay="150" />
             <ul class="fgroup__items" role="list">

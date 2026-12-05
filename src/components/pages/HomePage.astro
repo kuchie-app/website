@@ -1,21 +1,11 @@
 ---
-/**
- * The home page reads like a book: the cover opens, the phone comes apart to
- * show how Kuchie works, the reader demonstrates itself, extensions get
- * stamped, the rest is one manga page, and the back cover closes it.
- */
+import { Image } from 'astro:assets';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import BookHero from '../scenes/BookHero';
-import HowItWorks from '../scenes/HowItWorks';
-import ReadingStory from '../scenes/ReadingStory';
-import StampCheck from '../scenes/StampCheck';
-import MangaPage from '../home/MangaPage.astro';
-import Shelf from '../home/Shelf.astro';
-import Closing from '../home/Closing.astro';
+import kiri from '../../assets/kiri/kiri-ready.png';
 import { getLocale, localizedPath } from '../../i18n/locales';
 import { homeCopy } from '../../i18n/home';
 import { altstoreUrl, latest } from '../../data/site';
-import { kiriSources } from '../../data/kiri';
+import { pagesCopy } from '../../i18n/pages';
 
 interface Props {
   slug: string;
@@ -23,12 +13,17 @@ interface Props {
 
 const { slug } = Astro.props;
 const locale = getLocale(slug);
-const rtl = locale.dir === 'rtl';
+const id = slug === 'id';
 const c = homeCopy(slug);
-const sizeMb = String(Math.round(latest.ipa.size / 1_000_000));
-const fill = (s: string) => s.replace('{version}', `v${latest.version}`).replace('{size}', sizeMb);
-const meta = c.hero.meta.map(fill);
-const k = await kiriSources();
+const features = pagesCopy(slug).features;
+const title = id ? 'Manga dan webtoon dalam bahasamu.' : 'Manga and webtoons in your language.';
+const guide = localizedPath(id ? 'id' : 'en', 'guides/reader') + '#translation';
+const featured = [
+  { key: 'reader', text: id ? 'Geser panel manga dari kanan ke kiri atau gulir webtoon sebagai satu strip panjang.' : 'Swipe through manga right to left or scroll a webtoon as one long strip.' },
+  { key: 'collections', text: id ? 'Impor CBZ di iPhone. Hubungkan Suwayomi untuk menyinkronkan progres baca dan bookmark.' : 'Import CBZ files on your iPhone. Connect Suwayomi to sync progress and bookmarks.' },
+  { key: 'offline', text: id ? 'Simpan chapter di iPhone dan lanjutkan membaca saat koneksi terputus.' : 'Save chapters on your iPhone and keep reading when you lose your connection.' },
+  { key: 'extensions', text: id ? 'Tambahkan extension store pilihanmu untuk menjelajahi sumber bacaan dari Kuchie.' : 'Add an extension store of your choice to browse its sources from Kuchie.' },
+].map(item => ({ ...item, title: features.groups.find(group => group.id === item.key)!.title }));
 const site = Astro.site ?? new URL('https://kuchie.app');
 const jsonLd = [
   {
@@ -58,24 +53,76 @@ const jsonLd = [
 ];
 ---
 
-<BaseLayout slug={slug} path="" title={c.hero.lines.join(' ')} description={c.hero.lede}>
+<BaseLayout slug={slug} path="" title={title} description={c.hero.lede}>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
-  <BookHero
-    client:load
-    k={k}
-    lines={c.hero.lines}
-    lede={c.hero.lede}
-    download={{ href: localizedPath(slug, 'download'), label: fill(c.hero.download) }}
-    altstore={{ href: altstoreUrl, label: c.hero.altstore }}
-    meta={meta}
-    hint={c.hero.hint}
-    cover={c.hero.cover}
-    rtl={rtl}
-  />
-  <HowItWorks client:visible k={k} c={c.how} />
-  <ReadingStory client:visible k={k} c={c.reading} rtl={rtl} />
-  <StampCheck client:visible c={c.safety} guideHref={localizedPath(slug, 'guides/getting-started')} rtl={rtl} />
-  <Shelf caption={c.page.shelf} />
-  <MangaPage c={c.page} />
-  <Closing c={c} slug={slug} download={fill(c.hero.download)} altstore={c.hero.altstore} meta={meta} />
+  <div class="wrap">
+    <section class="intro">
+      <div>
+        <a class="version mono" href={localizedPath(slug, 'changelog')}>Kuchie {latest.version} ↗</a>
+        <h1>{title}</h1>
+        <p class="lede">{c.hero.lede}</p>
+        <div class="actions">
+          <a class="btn btn-primary" href={localizedPath(slug, 'download')}>{c.hero.download}</a>
+          <a class="btn btn-secondary" href={altstoreUrl}>{c.hero.altstore}</a>
+        </div>
+      </div>
+      <fieldset class="sample">
+        <legend class="sr-only">{id ? 'Contoh terjemahan dialog' : 'Dialogue translation example'}</legend>
+        <input id="original" name="dialogue" type="radio" checked />
+        <input id="translated" name="dialogue" type="radio" />
+        <div class="panel">
+          <Image src={kiri} alt="Kiri" width={320} loading="eager" />
+          <p class="bubble"><span lang="ja" class="original-text">次のページへ！</span><span class="translated-text">{id ? 'Yuk, balik halaman!' : 'Turn the page!'}</span></p>
+        </div>
+        <div class="controls">
+          <label for="original">{id ? 'Teks asli' : 'Original'}</label>
+          <label for="translated">{id ? 'Terjemahan' : 'Translation'}</label>
+          <a href={guide}>{id ? 'Cara pakai' : 'Reader guide'} ↗</a>
+        </div>
+      </fieldset>
+    </section>
+    <section class="features">
+      <div class="section-head">
+        <h2>{id ? 'Fitur Kuchie' : 'Kuchie features'}</h2>
+        <a href={localizedPath(slug, 'features')}>{id ? 'Semua fitur' : 'All features'} →</a>
+      </div>
+      <div class="feature-list">
+        {featured.map(group => <a class="feature" href={localizedPath(slug, 'features') + '#' + group.key}>
+          <h3>{group.title} <span aria-hidden="true">↗</span></h3>
+          <p>{group.text}</p>
+        </a>)}
+      </div>
+    </section>
+  </div>
 </BaseLayout>
+
+<style>
+  .intro { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: clamp(28px, 6vw, 85px); padding-block: clamp(42px, 7vw, 90px); }
+  .version { color: var(--accent); font-size: .85rem; }
+  h1 { font-size: clamp(2.9rem, 5.2vw, 4.9rem); line-height: 1.01; letter-spacing: -.055em; margin-block: 1rem; text-wrap: balance; }
+  .lede { color: var(--text-2); line-height: 1.6; max-width: 44ch; }
+  .actions, .controls, .section-head { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem; }
+  .actions { margin-top: 1.6rem; }
+  .sample { position: relative; min-width: 0; margin: 0; padding: 0; border: 1px solid var(--line-strong); border-radius: var(--r-panel); overflow: hidden; }
+  .sample input, .sr-only { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .panel { position: relative; background: radial-gradient(circle, #b3a1e6 1px, transparent 1.4px) 0 0 / 8px 8px, #e3d9fa; height: clamp(210px, 26vw, 315px); overflow: hidden; }
+  .panel img { position: absolute; width: 66%; height: 93%; object-fit: contain; bottom: 0; inset-inline-start: 0; }
+  .bubble { position: absolute; top: 12%; inset-inline-end: 5%; max-width: 53%; border: 2px solid #292237; border-radius: 48%; padding: 1em 1.1em; background: #fffaf1; color: #292237; font-weight: 750; font-size: clamp(1rem, 1.7vw, 1.45rem); text-align: center; }
+  .controls { padding: .8rem; background: var(--surface); gap: .25rem; }
+  .controls label, .controls a { font-size: .88rem; padding: .6rem .7rem; }
+  .controls label { border-radius: var(--r-control); cursor: pointer; }
+  .controls a { margin-inline-start: auto; color: var(--accent); }
+  #original:checked ~ .controls [for="original"], #translated:checked ~ .controls [for="translated"] { background: var(--btn); color: var(--btn-text); }
+  #original:focus-visible ~ .controls [for="original"], #translated:focus-visible ~ .controls [for="translated"] { outline: 3px solid var(--accent); outline-offset: 2px; }
+  #original:checked ~ .panel .translated-text, #translated:checked ~ .panel .original-text { display: none; }
+  .features { border-top: 1px solid var(--line-strong); padding-block: 2.3rem 4rem; }
+  .section-head { justify-content: space-between; margin-bottom: 1rem; }
+  .section-head h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); letter-spacing: -.04em; }
+  .section-head a, .feature span { color: var(--accent); }
+  .feature-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 3rem; }
+  .feature { padding-block: 1.15rem; border-top: 1px solid var(--line); }
+  .feature:hover h3 { color: var(--accent); }
+  .feature span { font-size: .8em; }
+  .feature p { color: var(--text-2); line-height: 1.5; margin-top: .35rem; }
+  @media (max-width: 760px) { .intro, .feature-list { grid-template-columns: 1fr; } }
+</style>

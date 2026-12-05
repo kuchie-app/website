@@ -52,6 +52,7 @@ jobs:
         if: ${{ env.CLOUDFLARE_API_TOKEN != '' }}
         uses: cloudflare/wrangler-action@v3
         with:
+          wranglerVersion: '4.171.0'
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-          command: deploy
+          command: ${{ vars.SITE_URL == 'https://kuchie.app' && 'deploy --domain kuchie.app' || 'deploy' }}

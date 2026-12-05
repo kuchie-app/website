@@ -7,7 +7,7 @@ sidebar:
 
 ## Hubungkan
 
-1. Buka Kuchie dan pilih **Server**, atau ganti dari **More → Collection mode**.
+1. Pilih **Add a server** saat pertama membuka Kuchie atau buka **More → Sync**.
 2. Ketuk **Search my network** untuk mencari server otomatis, atau ketik alamatnya, misalnya `http://192.168.1.10:4567`.
 3. Kalau server butuh login, pilih metode yang sama dengan yang dipakai server (**Basic auth**, **Simple login**, atau **UI login**) lalu isi username dan password.
 
