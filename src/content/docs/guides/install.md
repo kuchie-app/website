@@ -1,11 +1,12 @@
 ---
-title: Install Kuchie
+title: How to install Kuchie on iPhone and iPad
 description: "Choose how to install Kuchie on your iPhone, and what each method needs."
 sidebar:
+  label: Install Kuchie
   order: 2
 ---
 
-Kuchie isn't on the App Store yet, so you install the IPA file yourself and sign it with your own Apple ID. This is called sideloading. It's safe as long as you download from the official [Download](/download/) page or [GitHub releases](https://github.com/kuchie-app/Kuchie/releases) and [check the file](/guides/verify-download/).
+Kuchie isn't on the App Store yet. To install it, download the latest IPA from the [official Kuchie homepage](/) or [GitHub Releases](https://github.com/kuchie-app/Kuchie/releases), then sign the file with your Apple ID. This is called *sideloading*. The [download page](/download/) lists the SHA-256 checksum you can use to [verify the file](/guides/verify-download/).
 
 ## Pick a method
 

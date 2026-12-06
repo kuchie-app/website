@@ -1,11 +1,12 @@
 ---
-title: Pasang Kuchie
+title: Cara memasang Kuchie di iPhone dan iPad
 description: "Pilih cara memasang Kuchie di iPhone dan apa yang dibutuhkan tiap cara."
 sidebar:
+  label: Pasang Kuchie
   order: 2
 ---
 
-Kuchie belum ada di App Store, jadi kamu memasang file IPA sendiri dan menandatanganinya dengan Apple ID milikmu. Cara ini disebut sideload. Aman selama kamu mengunduh dari halaman [Unduh](/id/download/) resmi atau [GitHub releases](https://github.com/kuchie-app/Kuchie/releases) dan [mengecek filenya](/id/guides/verify-download/).
+Kuchie belum tersedia di App Store. Untuk memasangnya, unduh file IPA terbaru dari [beranda resmi Kuchie](/id/) atau [GitHub Releases](https://github.com/kuchie-app/Kuchie/releases), lalu tandatangani file itu dengan Apple ID milikmu. Cara ini disebut *sideload*. Halaman [Unduh](/id/download/) mencantumkan kode SHA-256 untuk [memeriksa file unduhan](/id/guides/verify-download/).
 
 ## Pilih cara
 
