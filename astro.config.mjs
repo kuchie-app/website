@@ -37,7 +37,7 @@ export default defineConfig({
       description:
         'Kuchie is a free, open-source iPhone reader for manga and webtoons, with a local library or your own Suwayomi server.',
       logo: { src: './src/assets/scarf-icon.png', alt: '' },
-      favicon: '/favicon.svg',
+      favicon: '/icon-192.png',
       defaultLocale: 'root',
       locales: starlightLocales(),
       social: [{ icon: 'github', label: 'GitHub', href: 'https://github.com/kuchie-app/Kuchie' }],

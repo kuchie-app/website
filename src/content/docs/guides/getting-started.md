@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-Kuchie is a free, open-source reader for manga and webtoons on iPhone. It doesn't come with any content: you bring your own files, extension stores or Suwayomi server.
+[Kuchie](/) is a free, open-source reader for manga and webtoons on iPhone. It doesn't come with any content: you bring your own files, extension stores or Suwayomi server.
 
 ## What you need
 

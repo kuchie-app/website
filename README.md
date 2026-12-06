@@ -1,6 +1,6 @@
 # kuchie.app
 
-The website for [Kuchie](https://github.com/kuchie-app/Kuchie), a free, open-source iPhone reader for manga and webtoons.
+[Kuchie](https://kuchie.app/) is a free, open-source manga and webtoon reader for iPhone and iPad. This repository contains its website. [App source code](https://github.com/kuchie-app/Kuchie).
 
 Built with [Astro](https://astro.build) and [Starlight](https://starlight.astro.build). The home page uses static HTML and a keyboard-accessible dialogue switch to demonstrate page translation.
 
@@ -57,18 +57,18 @@ Every build reads the app's GitHub releases (`vX.Y.Z` tags only). The download p
 
 ## Deploy (Cloudflare)
 
-The site is served by Cloudflare Workers static assets (the successor to Cloudflare Pages), configured in `wrangler.jsonc`. It's live at **https://kuchie.kuchie-website.workers.dev** until the domain is connected.
+Cloudflare Workers serves the production site at [kuchie.app](https://kuchie.app/). The previous Workers address redirects permanently to this domain.
 
 Deploy by hand from a machine logged in with `npx wrangler login`:
 
 ```sh
-SITE_URL=https://kuchie.kuchie-website.workers.dev npm run build
+SITE_URL=https://kuchie.app npm run build
 npx wrangler deploy
 ```
 
 ### Automatic deploys from GitHub Actions
 
-GitHub Actions uses the repository variable `SITE_URL` and the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The production Workers address serves indexable English and Indonesian pages with its own canonical URLs and sitemap.
+GitHub Actions uses the repository variable `SITE_URL` and the secrets `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN`. The English and Indonesian pages use canonical URLs on `kuchie.app`.
 
 ### Connecting kuchie.app
 

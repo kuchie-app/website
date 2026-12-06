@@ -5,7 +5,7 @@
 const en = {
   hero: {
     lines: ['Manga and webtoons', 'on iPhone, from your', 'phone or your server'],
-    lede: 'Read your CBZ files and webtoons, translate dialogue inside speech bubbles and sync your library with Suwayomi. Kuchie is free and open source.',
+    lede: 'Kuchie is a free, open-source manga and webtoon reader for iPhone and iPad. Open CBZ files, translate speech bubbles, and sync your library with Suwayomi.',
     download: 'Download for iPhone',
     altstore: 'Add to AltStore',
     meta: ['iOS 15 or later', 'Free, no account'],
@@ -112,7 +112,7 @@ export type HomeCopy = typeof en;
 const id: HomeCopy = {
   hero: {
     lines: ['Manga dan webtoon', 'di iPhone, dari ponselmu', 'atau servermu sendiri'],
-    lede: 'Baca file CBZ dan webtoon, terjemahkan dialog di dalam balon percakapan, dan sinkronkan library dengan Suwayomi. Kuchie gratis dan open source.',
+    lede: 'Kuchie adalah aplikasi baca manga dan webtoon gratis dan open source untuk iPhone dan iPad. Buka file CBZ, terjemahkan balon dialog, dan sinkronkan koleksi lewat Suwayomi.',
     download: 'Unduh untuk iPhone',
     altstore: 'Tambah ke AltStore',
     meta: ['iOS 15 atau lebih baru', 'Gratis, tanpa akun'],

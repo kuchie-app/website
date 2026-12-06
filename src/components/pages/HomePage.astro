@@ -24,6 +24,7 @@ const jsonLd = [
     '@context': 'https://schema.org',
     '@type': 'SoftwareApplication',
     name: 'Kuchie',
+    url: site.origin + '/',
     description: c.hero.lede,
     applicationCategory: 'EntertainmentApplication',
     operatingSystem: 'iOS 15 or later',
@@ -40,9 +41,9 @@ const jsonLd = [
   {
     '@context': 'https://schema.org',
     '@type': 'WebSite',
+    '@id': new URL('/#website', site).href,
     name: 'Kuchie',
-    url: new URL(localizedPath(slug), site).href,
-    inLanguage: locale.lang,
+    url: site.origin + '/',
   },
 ];
 ---
@@ -54,7 +55,7 @@ const jsonLd = [
       <div>
         <p class="platform mono">{id ? 'Kuchie untuk iPhone dan iPad' : 'Kuchie for iPhone and iPad'}</p>
         <h1>{title}</h1>
-        <p class="lede">{id ? 'Baca CBZ, terjemahkan balon dialog, dan sinkronkan progres baca lewat Suwayomi.' : 'Read your CBZ files, translate speech bubbles, and sync reading progress with Suwayomi.'}</p>
+        <p class="lede">{c.hero.lede}</p>
         <div class="actions">
           <a class="btn btn-primary release-download" href={latest.ipa.url}>
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5 M4 16v4h16v-4" /></svg>

@@ -5,7 +5,7 @@ sidebar:
   order: 1
 ---
 
-Kuchie adalah pembaca manga dan webtoon untuk iPhone yang gratis dan open source. Kuchie tidak menyediakan konten: kamu yang membawa file, extension store, atau server Suwayomi sendiri.
+[Kuchie](/id/) adalah pembaca manga dan webtoon untuk iPhone yang gratis dan open source. Kuchie tidak menyediakan konten: kamu yang membawa file, extension store, atau server Suwayomi sendiri.
 
 ## Yang dibutuhkan
 
