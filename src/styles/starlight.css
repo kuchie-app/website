@@ -40,3 +40,32 @@
 .sl-markdown-content a:not(:where(.not-content *)) {
   text-underline-offset: 0.2em;
 }
+
+@media (max-width: 49.999rem) {
+  :root {
+    --sl-menu-button-size: 2.75rem;
+  }
+
+  site-search button[data-open-modal] {
+    min-width: 2.75rem;
+    height: 2.75rem;
+    justify-content: center;
+  }
+
+  .sidebar-content .top-level :is(a, summary) {
+    min-height: 2.75rem;
+    align-content: center;
+  }
+
+  @supports not selector(:popover-open) {
+    #starlight__sidebar:not([data-legacy-open]),
+    .sl-menu-button:not([aria-expanded='true']) .close-menu,
+    .sl-menu-button[aria-expanded='true'] .open-menu {
+      display: none;
+    }
+
+    body:has(#starlight__sidebar[data-legacy-open]) {
+      overflow: hidden;
+    }
+  }
+}

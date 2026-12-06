@@ -4,14 +4,16 @@ import { useTranslations } from '../../i18n/ui';
 
 interface Props {
   slug: string;
+  withLabel?: boolean;
 }
 
 const t = useTranslations(Astro.props.slug);
 ---
 
-<button class="icon-btn theme" type="button" data-theme-toggle aria-label={t('theme.label')}>
+<button class:list={['icon-btn', 'theme', { 'theme--labeled': Astro.props.withLabel }]} type="button" data-theme-toggle aria-label={t('theme.label')}>
   <Icon name="moon" size={18} class="theme__moon" />
   <Icon name="sun" size={18} class="theme__sun" />
+  {Astro.props.withLabel && <span>{t('theme.label')}</span>}
 </button>
 
 <script>
@@ -51,6 +53,19 @@ const t = useTranslations(Astro.props.slug);
   .theme {
     position: relative;
     overflow: hidden;
+  }
+
+  .theme--labeled {
+    grid-template-columns: 20px auto;
+    justify-content: start;
+    gap: 10px;
+    width: 100%;
+    padding: 0 12px;
+    margin-top: 4px;
+    border-top: 1px solid var(--line);
+    border-radius: 0;
+    font-size: 15px;
+    text-align: start;
   }
 
   .theme :global(svg) {

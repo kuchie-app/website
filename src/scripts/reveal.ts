@@ -89,7 +89,7 @@ if (reduced || !('IntersectionObserver' in window)) {
         else reveal(el);
       }
     },
-    { threshold: 0.18, rootMargin: '0px 0px -6% 0px' },
+    { rootMargin: '0px 0px -6% 0px' },
   );
   revealEls.forEach((el) => observer.observe(el));
   countEls.forEach((el) => {

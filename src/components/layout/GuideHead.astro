@@ -15,3 +15,29 @@ const tags = head.filter(({ tag, attrs }) => {
   <link rel="canonical" href={new URL(localizedPath('en', path), Astro.site)} />
   <meta name="robots" content="noindex" />
 </>}
+
+<script>
+  // Safari on iOS 16 needs a disclosure for Starlight's popover-based mobile navigation.
+  if (!('showPopover' in HTMLElement.prototype)) {
+    const sidebar = document.getElementById('starlight__sidebar');
+    const button = document.querySelector<HTMLButtonElement>('button[popovertarget="starlight__sidebar"]');
+    if (sidebar && button) {
+      const mobile = matchMedia('(max-width: 49.999rem)');
+      button.setAttribute('aria-controls', sidebar.id);
+      const setOpen = (open: boolean) => {
+        button.setAttribute('aria-expanded', String(open));
+        sidebar.toggleAttribute('data-legacy-open', open);
+        document.querySelector('.main-frame')?.toggleAttribute('inert', open);
+      };
+      setOpen(false);
+      button.addEventListener('click', () => setOpen(button.getAttribute('aria-expanded') !== 'true'));
+      mobile.addEventListener('change', () => setOpen(false));
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && sidebar.hasAttribute('data-legacy-open')) {
+          setOpen(false);
+          button.focus();
+        }
+      });
+    }
+  }
+</script>

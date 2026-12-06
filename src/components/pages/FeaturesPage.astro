@@ -30,20 +30,22 @@ const poses = [intro, ready, sitting, offline, fetchFailed, complete, jump];
 
   <div class="wrap feat">
     <nav class="feat__index" aria-label={c.nav}>
-      <p class="mono">{c.nav}</p>
-      <span class="feat__rail" aria-hidden="true"><span></span></span>
-      <ol>
-        {
-          c.groups.map((g, i) => (
-            <li>
-              <a href={`#${g.id}`} data-index-link={g.id}>
-                <span class="mono">{String(i + 1).padStart(2, '0')}</span>
-                {g.title}
-              </a>
-            </li>
-          ))
-        }
-      </ol>
+      <details class="feat__jump">
+        <summary class="mono">{c.nav}</summary>
+        <span class="feat__rail" aria-hidden="true"><span></span></span>
+        <ol>
+          {
+            c.groups.map((g, i) => (
+              <li>
+                <a href={`#${g.id}`} data-index-link={g.id}>
+                  <span class="mono">{String(i + 1).padStart(2, '0')}</span>
+                  {g.title}
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </details>
     </nav>
 
     <div class="feat__body">
@@ -92,6 +94,17 @@ const poses = [intro, ready, sitting, offline, fetchFailed, complete, jump];
             </tbody>
           </table>
         </div>
+        <ul class="compare__pairs" role="list">
+          {c.compare.rows.map(([label, local, server]) => (
+            <li>
+              <h3>{label}</h3>
+              <dl>
+                <div><dt>{c.compare.cols[1]}</dt><dd>{local}</dd></div>
+                <div><dt>{c.compare.cols[2]}</dt><dd>{server}</dd></div>
+              </dl>
+            </li>
+          ))}
+        </ul>
         <p class="compare__cta">
           <a class="btn btn-primary" href={localizedPath(slug, 'guides/getting-started')}>{c.cta}</a>
         </p>
@@ -101,6 +114,18 @@ const poses = [intro, ready, sitting, offline, fetchFailed, complete, jump];
 </BaseLayout>
 
 <script>
+  const jump = document.querySelector<HTMLDetailsElement>('.feat__jump');
+  const wide = window.matchMedia('(min-width: 961px)');
+  if (jump) {
+    const syncIndex = () => {
+      jump.open = wide.matches;
+    };
+    syncIndex();
+    wide.addEventListener('change', syncIndex);
+    jump.addEventListener('click', (event) => {
+      if (!wide.matches && event.target instanceof Element && event.target.closest('a')) jump.open = false;
+    });
+  }
   // The index highlights the group currently on screen.
   const links = new Map(
     [...document.querySelectorAll<HTMLAnchorElement>('[data-index-link]')].map((a) => [a.dataset.indexLink, a]),
@@ -170,9 +195,10 @@ const poses = [intro, ready, sitting, offline, fetchFailed, complete, jump];
     }
   }
 
-  .feat__index .mono {
+  .feat__jump summary {
     margin-bottom: 12px;
     color: var(--muted);
+    cursor: pointer;
   }
 
   .feat__index ol {
@@ -304,6 +330,10 @@ const poses = [intro, ready, sitting, offline, fetchFailed, complete, jump];
     border-radius: var(--r-card);
   }
 
+  .compare__pairs {
+    display: none;
+  }
+
   table {
     width: 100%;
     min-width: 520px;
@@ -347,18 +377,42 @@ const poses = [intro, ready, sitting, offline, fetchFailed, complete, jump];
 
   @media (max-width: 960px) {
     .feat {
-      grid-template-columns: 1fr;
-      gap: 0;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 24px;
     }
 
     .feat__index {
+      position: static;
+      padding-block: 2px;
+      border-block: 1px solid var(--line);
+    }
+
+    .feat__jump summary {
+      margin: 0;
+      padding-block: 13px;
+      color: var(--text);
+      font: 500 15px/20px var(--font);
+    }
+
+    .feat__index a {
+      align-items: center;
+      min-height: 44px;
+    }
+
+    .feat__index ol {
+      padding-block-end: 8px;
+    }
+
+    .feat__rail {
       display: none;
     }
   }
 
   @media (max-width: 640px) {
     .fgroup {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+      padding-block: 36px;
     }
 
     .fgroup :global(.fgroup__kiri) {
@@ -366,7 +420,53 @@ const poses = [intro, ready, sitting, offline, fetchFailed, complete, jump];
     }
 
     .fgroup__items {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+      margin: 0;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .compare__scroll {
+      display: none;
+    }
+
+    .compare__pairs {
+      display: grid;
+      gap: 12px;
+      margin: 24px 0 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .compare__pairs li {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: var(--r-card);
+      background: var(--surface);
+    }
+
+    .compare__pairs h3 {
+      font-size: 16px;
+      line-height: 1.4;
+    }
+
+    .compare__pairs dl {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 12px 0 0;
+    }
+
+    .compare__pairs dt {
+      color: var(--muted);
+      font: 500 12px/1.5 var(--mono);
+    }
+
+    .compare__pairs dd {
+      margin: 2px 0 0;
+      color: var(--text-2);
+      font-size: 15px;
+      overflow-wrap: anywhere;
     }
   }
 </style>

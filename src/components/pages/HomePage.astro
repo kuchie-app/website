@@ -58,7 +58,7 @@ const jsonLd = [
         <div class="actions">
           <a class="btn btn-primary release-download" href={latest.ipa.url}>
             <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5 M4 16v4h16v-4" /></svg>
-            <span><strong>{id ? 'Unduh IPA' : 'Download IPA'} · {latest.tag}</strong><small>{id ? 'Rilis stabil terbaru' : 'Latest stable release'} · {Math.round(latest.ipa.size / 1_000_000)} MB</small></span>
+            <span><strong>{id ? 'Unduh IPA' : 'Download IPA'} · {latest.tag}</strong><small>{id ? 'Rilis stabil terbaru' : 'Latest stable release'} · {Math.round(latest.ipa.size / 1_000_000)}&nbsp;MB</small></span>
           </a>
           <a class="btn btn-secondary install-guide" href={localizedPath(slug, 'download')}>{id ? 'Cara pasang' : 'Install guide'} <span aria-hidden="true">↗</span></a>
         </div>
@@ -202,7 +202,7 @@ const jsonLd = [
   .translation-feature { grid-column: span 5; }
   .detail-feature { grid-column: span 4; }
   .art-credits { margin-top: .45rem; color: var(--text-2); font-size: .8rem; }
-  .art-credits summary { width: fit-content; padding-block: .6rem; cursor: pointer; }
+  .art-credits summary { width: fit-content; min-height: 44px; padding-block: .65rem; cursor: pointer; }
   .art-credits ul { padding-inline-start: 1.15rem; line-height: 1.8; }
   .art-credits a { color: var(--accent); text-decoration: underline; text-underline-offset: .16em; }
 
@@ -216,38 +216,42 @@ const jsonLd = [
   .questions details[open] summary::after { transform: translateY(.15em) rotate(225deg); }
   .questions p { max-width: 62ch; margin: 0 0 1rem; }
 
+  @media (max-width: 950px) {
+    .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; }
+    .spotlight { grid-column: span 1; }
+    .detail-feature { grid-column: 1 / -1; display: grid; grid-template-columns: 42% minmax(0, 1fr); align-items: center; }
+    .detail-feature :global(.illustration) { height: 158px; border-block-end: 0; border-inline-end: 1px solid var(--line); }
+  }
   @media (max-width: 760px) {
     .intro, .install-faq { grid-template-columns: minmax(0, 1fr); }
     .intro { gap: 1.5rem; padding-block: 2rem; }
     h1 { font-size: clamp(2.4rem, 7.3vw, 3.4rem); margin-block: .6rem .75rem; }
     .lede { font-size: 1rem; }
     .actions { margin-top: 1.1rem; }
-    .feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 8px; }
-    .spotlight { grid-column: span 1; }
-    .detail-feature { grid-column: 1 / -1; display: grid; grid-template-columns: 42% minmax(0, 1fr); align-items: center; }
-    .detail-feature :global(.illustration) { height: 158px; border-block-end: 0; border-inline-end: 1px solid var(--line); }
-    .detail-feature .feature-copy { padding: .9rem; }
-    .detail-feature p { font-size: .88rem; }
     .install-faq { gap: .65rem; }
   }
   @media (max-width: 600px) {
-    .spotlight { grid-column: 1 / -1; }
+    .section-head { flex-wrap: wrap; align-items: center; gap: 0 .5rem; }
+    .section-head h2 { font-size: clamp(1.38rem, 5.7vw, 1.8rem); }
+    .section-head .text-link { white-space: nowrap; }
+    .feature-grid { grid-template-columns: minmax(0, 1fr); padding: 0; gap: 1rem; border: 0; background: none; }
+    .feature { grid-column: auto; border-radius: 8px; }
     .detail-feature { display: flex; align-items: stretch; }
     .detail-feature :global(.illustration) { height: 162px; border-inline-end: 0; border-block-end: 1px solid var(--line); }
-    .detail-feature .feature-copy { padding: 1rem; }
   }
   @media (max-width: 880px) {
     .actions .install-guide { min-height: 44px; padding-inline: .35rem; gap: .2rem; border: 0; color: var(--text-2); background: transparent; font-size: .85rem; }
     .actions .install-guide:hover { color: var(--accent); text-decoration: underline; }
   }
+  @media (max-width: 425px) {
+    .actions { display: grid; grid-template-columns: fit-content(77%) minmax(0, 1fr); gap: .5rem; }
+    .actions .release-download { padding-inline: .65rem; gap: .45rem; font-size: .88rem; white-space: normal; }
+    .actions .release-download svg { width: 20px; }
+    .actions .install-guide { justify-self: start; height: auto; padding: .4rem .2rem; text-align: start; white-space: normal; line-height: 1.25; }
+    .actions .install-guide span { display: none; }
+  }
   @media (max-width: 370px) {
     .intro { gap: 1.25rem; padding-block: 1.45rem; }
     h1 { font-size: 2.05rem; }
-    .actions { gap: .4rem; }
-    .actions .install-guide { padding-inline: .15rem; }
-    .install-guide span { display: none; }
-    .actions .release-download { padding-inline: .65rem; gap: .45rem; font-size: .85rem; }
-    .actions .release-download svg { width: 20px; }
-    .release-download small { font-size: .67rem; }
   }
 </style>

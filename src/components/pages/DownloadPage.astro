@@ -142,6 +142,7 @@ const notes = await marked.parse(latest.notes || '');
 <style>
   .dl {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 80px;
     padding-bottom: 96px;
   }
@@ -213,11 +214,9 @@ const notes = await marked.parse(latest.notes || '');
   }
 
   .sha__value {
-    overflow: hidden;
     color: var(--text-2);
     font: 400 13px/1.4 var(--mono);
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   .release__stores {
@@ -303,6 +302,7 @@ const notes = await marked.parse(latest.notes || '');
     max-width: 44rem;
     margin-top: 16px;
     color: var(--text-2);
+    overflow-wrap: anywhere;
   }
 
   .prose :global(h3) {
@@ -350,17 +350,77 @@ const notes = await marked.parse(latest.notes || '');
   }
 
   @media (max-width: 719px) {
-    .release__facts,
+    .dl {
+      gap: 48px;
+    }
+
     .methods__list {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .release {
+      padding: clamp(16px, 4vw, 24px);
+    }
+
+    .release__top {
+      gap: 16px;
+    }
+
+    .release__facts {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+      padding-top: 16px;
+    }
+
+    .release__facts > div {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 2px 12px;
+    }
+
+    .release__facts dd {
+      margin: 0;
     }
 
     .sha {
       grid-template-columns: minmax(0, 1fr) auto;
+      gap: 6px 12px;
+      padding: 8px 12px 12px;
     }
 
-    .sha__label {
-      display: none;
+    .sha button {
+      grid-area: 1 / 2;
+      height: 44px;
+    }
+
+    .sha__value {
+      grid-column: 1 / -1;
+    }
+
+    .release__stores {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+      gap: 8px;
+    }
+
+    .release__source {
+      grid-column: 1 / -1;
+      margin-top: 4px;
+    }
+
+    .older a {
+      flex-wrap: wrap;
+      gap: 4px 16px;
+      align-items: baseline;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .release__btn {
+      width: 100%;
     }
   }
 </style>

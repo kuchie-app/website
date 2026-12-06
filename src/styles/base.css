@@ -76,7 +76,7 @@ button {
 }
 
 .wrap {
-  width: min(100% - 2 * var(--gutter), var(--max));
+  width: min(100% - 2 * max(var(--gutter), env(safe-area-inset-left), env(safe-area-inset-right)), var(--max));
   margin-inline: auto;
 }
 

@@ -106,7 +106,7 @@ const samples = Object.values(readerSamples).filter(sample => sample.lang.split(
   .sample {position:relative;min-width:0;width:100%;margin:0;padding:0;border:1px solid var(--line-strong);border-radius:16px;overflow:hidden;background:var(--surface);}
   .sr-only,input {position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;}
   .sample > input {inset-block-end:1.5rem;inset-inline-end:3rem;}
-  figure {margin:0;}
+  figure {margin:0;container-type:inline-size;}
   .scene {position:relative;isolation:isolate;display:grid;grid-template-columns:64% 36%;align-items:center;padding:clamp(1.3rem,2.2vw,2rem) clamp(.95rem,2.2vw,2rem);background:radial-gradient(ellipse at 20% 15%,var(--tint),transparent 75%),#211e30;overflow:hidden;}
   .scene::before {content:'';position:absolute;inset:0;z-index:-1;opacity:.20;background:radial-gradient(circle,#e8dbfb 1px,transparent 1.45px) 0 0/7px 7px;mask-image:linear-gradient(135deg,transparent 3%,#000 55%,transparent);}
   .print {min-width:0;position:relative;}
@@ -123,6 +123,7 @@ const samples = Object.values(readerSamples).filter(sample => sample.lang.split(
   .expand svg {margin:0 -.4rem -.3rem;box-sizing:content-box;padding:.35rem;border-radius:50%;background:#373143;border:1px solid #b4a4c777;}
   figcaption {min-height:60px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.4rem .8rem;padding:.6rem .85rem;font-size:.86rem;line-height:1.2;font-weight:650;}
   .credit {flex:1 1 115px;min-width:0;}
+  .credit a {display:inline-flex; align-items:center; min-height:44px;}
   .credit a:hover {text-decoration:underline;}
   .controls {
     --slide: 100%;
@@ -158,11 +159,17 @@ const samples = Object.values(readerSamples).filter(sample => sample.lang.split(
     figcaption {padding:.5rem .65rem;font-size:.8rem;}
     .controls label {font-size:.76rem;padding-inline:.65rem;}
   }
-  @media(max-width:440px) { .scene {padding:1.25rem .8rem;} }
-  @media(max-width:370px) {
-    .scene {padding-block:1rem;}
-    figcaption {column-gap:.4rem;}
-    .credit {flex-basis:4.25rem;}
+  @container (max-width: 440px) {
+    .scene {display:block;direction:ltr;padding:1rem .8rem 1.25rem;}
+    .detail {width:85%;padding:4px;transform:rotate(-2deg);}
+    .screen {position:absolute;right:3%;bottom:7%;width:22%;transform:rotate(4deg);}
+    .expand svg {width:13px;height:13px;margin:0 -.2rem -.2rem;}
+    .credit {flex-basis:9.5rem;}
+  }
+  @container (max-width: 370px) {
+    figcaption {display:grid;grid-template-columns:minmax(0,1fr);gap:.15rem;padding:.45rem .65rem .65rem;}
+    .credit a {font-size:.85rem;}
+    .controls {width:100%;}
   }
   @media (pointer:coarse) { .controls label {min-height:44px;} }
   @media (prefers-reduced-motion:no-preference) {

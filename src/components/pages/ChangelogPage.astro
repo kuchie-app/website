@@ -185,6 +185,7 @@ const rendered = await Promise.all(releases.map(async (r) => ({ ...r, html: awai
   .prose {
     max-width: 44rem;
     color: var(--text-2);
+    overflow-wrap: anywhere;
   }
 
   .prose :global(h3) {
@@ -228,20 +229,36 @@ const rendered = await Promise.all(releases.map(async (r) => ({ ...r, html: awai
 
   @media (max-width: 719px) {
     .entry {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
       gap: 16px;
+      padding-block: 32px;
+      padding-inline-start: 20px;
+    }
+
+    .entry__dot {
+      top: 48px;
+    }
+
+    .entry--latest:global(.is-revealed) .entry__ribbon {
+      inset-inline-end: 0;
+      height: 32px;
     }
 
     .entry__meta {
       position: static;
-      grid-auto-flow: column;
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: start;
-      gap: 12px;
+      gap: 4px 12px;
     }
 
     .entry__version {
       font-size: 26px;
+    }
+
+    .entry__links .btn,
+    .entry__links .link {
+      min-height: 44px;
     }
   }
 </style>

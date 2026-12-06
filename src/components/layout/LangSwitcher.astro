@@ -45,14 +45,15 @@ const t = useTranslations(slug);
     inset-inline-end: 0;
     top: calc(100% + 12px);
     display: grid;
-    grid-template-columns: repeat(2, minmax(152px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 2px;
-    width: max-content;
+    width: 21rem;
     max-width: calc(100vw - 32px);
     max-height: min(70vh, 520px);
     margin: 0;
     padding: 8px;
     overflow-y: auto;
+    overscroll-behavior: contain;
     list-style: none;
     border: 1px solid var(--line);
     border-radius: var(--r-card);
@@ -62,10 +63,12 @@ const t = useTranslations(slug);
   }
 
   .lang__list a {
-    display: block;
+    display: flex;
+    align-items: center;
     padding: 8px 12px;
     border-radius: 8px;
     font-size: 14px;
+    overflow-wrap: anywhere;
   }
 
   .lang__list a:hover {
@@ -83,12 +86,31 @@ const t = useTranslations(slug);
     }
   }
 
-  @media (max-width: 520px) {
+  @media (max-width: 64rem) {
+    .lang {
+      position: static;
+    }
+
     .lang__list {
-      position: fixed;
-      inset-inline: 16px;
-      top: 72px;
+      inset-inline-end: var(--gutter);
+      top: 100%;
+      max-height: min(32rem, calc(100dvh - var(--header) - 16px));
+    }
+
+    .lang__list a {
+      min-height: 44px;
+    }
+  }
+
+  @media (max-width: 32rem) {
+    .lang__list {
+      inset-inline: 12px;
       width: auto;
+      max-width: none;
+    }
+
+    .lang__list a {
+      padding-inline: 8px;
     }
   }
 </style>
