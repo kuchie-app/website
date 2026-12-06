@@ -24,7 +24,7 @@ const { slug, path, title, description, noindex = false } = Astro.props;
 const locale = getLocale(slug);
 const t = useTranslations(slug);
 const site = Astro.site ?? new URL('https://kuchie.app');
-const pageTitle = title ? `${title} · Kuchie` : `Kuchie · ${t('hero.title')}`;
+const pageTitle = title ? `${title} · Kuchie` : 'Home: Kuchie';
 const pageDescription = description ?? t('meta.description');
 // Untranslated languages point search engines at the English page.
 const canonical = new URL(localizedPath(isIndexed(slug) ? slug : defaultLocale, path), site);
